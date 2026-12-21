@@ -1,0 +1,24 @@
+/*
+ * theme.css - Tailwind v4 design tokens (no tailwind.config.ts needed).
+ * Each restaurant overrides the --brand-* variables at runtime (set on <html> in the root layout),
+ * so ONE codebase shows every tenant's own colours. Use: className="bg-brand text-white".
+ */
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-bg: var(--brand-background);
+}
+
+/* Food Fusion default brand (used when a tenant has not customised colours). */
+:root {
+  --brand-primary: #0f6b66;
+  --brand-accent: #e8a317;
+  --brand-background: #f4faf9;
+}
+
+/* Dark mode (useful for kitchen TV). next-themes toggles the .dark class. */
+.dark {
+  --brand-background: #0b1413;
+}

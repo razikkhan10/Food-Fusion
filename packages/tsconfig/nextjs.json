@@ -1,0 +1,10 @@
+// Preset: nextjs - for the 8 apps. Next.js compiles TS, so noEmit.
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": true,
+    "plugins": [{ "name": "next" }]
+  }
+}

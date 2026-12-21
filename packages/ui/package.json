@@ -1,0 +1,35 @@
+{
+  "name": "@ff/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design system: shadcn/Radix primitives + Tailwind v4 tokens",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/theme.css": "./src/styles/theme.css",
+    "./styles/print.css": "./src/styles/print.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "next": "*"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.6.0",
+    "lucide-react": "^0.468.0",
+    "sonner": "^1.7.1",
+    "@tanstack/react-table": "^8.20.6",
+    "@radix-ui/react-slot": "^1.1.1",
+    "@ff/utils": "*",
+    "@ff/types": "*"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}

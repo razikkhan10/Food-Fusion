@@ -1,0 +1,11 @@
+{
+  "name": "@ff/tsconfig",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared tsconfig presets",
+  "exports": {
+    "./base.json": "./base.json",
+    "./nextjs.json": "./nextjs.json",
+    "./library.json": "./library.json"
+  }
+}

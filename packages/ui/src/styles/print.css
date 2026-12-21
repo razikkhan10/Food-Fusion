@@ -1,0 +1,21 @@
+/*
+ * print.css - thermal printer layout for KOT + invoice (80mm roll; change to 58mm if needed).
+ * Only elements inside .print-area are visible when printing.
+ */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    width: 80mm;
+    font-size: 12px;
+  }
+}

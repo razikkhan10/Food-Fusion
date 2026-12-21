@@ -1,0 +1,20 @@
+{
+  "name": "@ff/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Constants shared everywhere: roles, permissions, status colours, routes",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@ff/types": "*"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@ff/test-utils",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Common test setup: render helper, MSW handlers, fixtures",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*"
+  },
+  "dependencies": {
+    "@ff/types": "*",
+    "@tanstack/react-query": "^5.62.0",
+    "@testing-library/react": "^16.1.0",
+    "msw": "^2.7.0"
+  }
+}

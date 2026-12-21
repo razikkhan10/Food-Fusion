@@ -1,0 +1,47 @@
+{
+  "name": "@ff/manager",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Food Fusion Manager app (port 3003, Desktop / Tablet)",
+  "scripts": {
+    "dev": "next dev -p 3003",
+    "build": "next build",
+    "start": "next start -p 3003",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@ff/ui": "*",
+    "@ff/features": "*",
+    "@ff/config": "*",
+    "@ff/types": "*",
+    "@ff/utils": "*",
+    "@ff/api-client": "*",
+    "@ff/auth-client": "*",
+    "@tanstack/react-query": "^5.62.0",
+    "next-themes": "^0.4.4",
+    "sonner": "^1.7.1",
+    "zod": "^3.24.1",
+    "jose": "^5.9.6",
+    "@ff/realtime": "*"
+  },
+  "devDependencies": {
+    "@ff/eslint-config": "*",
+    "@ff/tsconfig": "*",
+    "@ff/test-utils": "*",
+    "@tailwindcss/postcss": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "eslint": "^9.17.0",
+    "vitest": "^2.1.8",
+    "@playwright/test": "^1.49.1"
+  }
+}

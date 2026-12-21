@@ -1,0 +1,48 @@
+{
+  "name": "food-fusion",
+  "description": "Food Fusion - Restaurant Management SaaS. Turborepo monorepo: 8 role-wise Next.js apps + shared @ff/* packages.",
+  "private": true,
+  "packageManager": "npm@10.8.0",
+  "engines": { "node": ">=20.9.0" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:all": "turbo run dev",
+    "dev:super-admin": "turbo run dev --filter=@ff/super-admin",
+    "dev:admin": "turbo run dev --filter=@ff/admin",
+    "dev:manager": "turbo run dev --filter=@ff/manager",
+    "dev:cashier": "turbo run dev --filter=@ff/cashier",
+    "dev:kitchen": "turbo run dev --filter=@ff/kitchen",
+    "dev:waiter": "turbo run dev --filter=@ff/waiter",
+    "dev:inventory": "turbo run dev --filter=@ff/inventory",
+    "dev:customer": "turbo run dev --filter=@ff/customer",
+    "start:all": "turbo run start",
+    "start:super-admin": "turbo run start --filter=@ff/super-admin",
+    "start:admin": "turbo run start --filter=@ff/admin",
+    "start:cashier": "turbo run start --filter=@ff/cashier",
+    "build:all": "turbo run build",
+    "build:super-admin": "turbo run build --filter=@ff/super-admin",
+    "build:admin": "turbo run build --filter=@ff/admin",
+    "build:cashier": "turbo run build --filter=@ff/cashier",
+    "build:customer": "turbo run build --filter=@ff/customer",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs}": ["eslint --fix", "prettier --write"],
+    "*.{json,md,css,yml}": ["prettier --write"]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.9",
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.2"
+  }
+}

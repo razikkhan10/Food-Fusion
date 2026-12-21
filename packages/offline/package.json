@@ -1,0 +1,26 @@
+{
+  "name": "@ff/offline",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dexie (IndexedDB) offline queue + sync",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "dependencies": {
+    "dexie": "^4.0.10",
+    "dexie-react-hooks": "^1.1.7",
+    "@ff/utils": "*"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8",
+    "fake-indexeddb": "^6.0.0"
+  }
+}

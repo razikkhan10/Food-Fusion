@@ -1,0 +1,4 @@
+// Preset: base - extends the repo-wide strict settings.
+{
+  "extends": "../../tsconfig.base.json"
+}

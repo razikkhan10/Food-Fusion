@@ -1,0 +1,7 @@
+{
+  "extends": "@ff/tsconfig/nextjs.json",
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  // sw.ts runs in a Web Worker (different globals) so it has its own tsconfig.sw.json
+  "exclude": ["node_modules", "src/sw.ts"]
+}

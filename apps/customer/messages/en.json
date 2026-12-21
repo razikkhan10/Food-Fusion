@@ -1,0 +1,4 @@
+{
+  "menu": { "title": "Menu", "placeOrder": "Place Order" },
+  "bill": { "payNow": "Pay now" }
+}

@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Runs before every commit: lint + format ONLY the staged files (fast).
+npx lint-staged

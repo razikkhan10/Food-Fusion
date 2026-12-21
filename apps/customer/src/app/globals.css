@@ -1,0 +1,9 @@
+/*
+ * globals.css - customer app.
+ * 1) Tailwind + shared design tokens (brand colours as CSS variables).
+ * 2) @source tells Tailwind v4 to also scan shared packages for class names
+ *    (otherwise classes used only inside packages/ui or packages/features would be missing).
+ */
+@import "@ff/ui/styles/theme.css";
+@source "../../../../packages/ui/src";
+@source "../../../../packages/features/src";

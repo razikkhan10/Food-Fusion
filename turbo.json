@@ -1,0 +1,21 @@
+// turbo.json - Turborepo task pipeline (comments allowed in this file).
+// "^build" = first build the workspace packages this app depends on.
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    // Production build. Cached; outputs are restored on cache hit.
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    // Dev server: never cache, keep running.
+    "dev": { "cache": false, "persistent": true },
+    // Production server: builds first, then runs.
+    "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
+    "test": {},
+    "test:e2e": { "cache": false },
+    "lint": {},
+    "type-check": {}
+  }
+}

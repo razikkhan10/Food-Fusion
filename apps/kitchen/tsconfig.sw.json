@@ -1,0 +1,7 @@
+// tsconfig.sw.json - type-check settings for the service worker only (src/sw.ts).
+// Serwist needs the "webworker" lib instead of "dom". Used by the Serwist build.
+{
+  "extends": "@ff/tsconfig/library.json",
+  "compilerOptions": { "lib": ["esnext", "webworker"], "types": ["@serwist/next/typings"] },
+  "include": ["src/sw.ts"]
+}

@@ -1,0 +1,1070 @@
+food-fusion/
+|-- .github
+|   |-- workflows
+|   |   |-- ci.yml
+|   |   `-- e2e.yml
+|   `-- pull_request_template.md
+|-- .husky
+|   |-- commit-msg
+|   `-- pre-commit
+|-- apps
+|   |-- admin
+|   |   |-- public
+|   |   |   `-- README.md
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- branches
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- branding
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- dashboard
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- expenses
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- managers
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- menu
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- profit-loss
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- reports
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- subscription
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- branches
+|   |   |   |   |   `-- BranchesScreen.tsx
+|   |   |   |   |-- branding
+|   |   |   |   |   `-- BrandingScreen.tsx
+|   |   |   |   |-- dashboard
+|   |   |   |   |   `-- DashboardScreen.tsx
+|   |   |   |   |-- expenses
+|   |   |   |   |   `-- ExpensesScreen.tsx
+|   |   |   |   |-- managers
+|   |   |   |   |   `-- ManagersScreen.tsx
+|   |   |   |   |-- menu
+|   |   |   |   |   `-- MenuScreen.tsx
+|   |   |   |   |-- profit-loss
+|   |   |   |   |   `-- ProfitLossScreen.tsx
+|   |   |   |   |-- reports
+|   |   |   |   |   `-- ReportsScreen.tsx
+|   |   |   |   `-- subscription
+|   |   |   |       `-- SubscriptionScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   `-- proxy.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- cashier
+|   |   |-- public
+|   |   |   |-- icons
+|   |   |   |   |-- icon-192.png
+|   |   |   |   `-- icon-512.png
+|   |   |   |-- sounds
+|   |   |   |   `-- README.md
+|   |   |   `-- manifest.webmanifest
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- billing
+|   |   |   |   |   |   `-- [orderId]
+|   |   |   |   |   |       `-- page.tsx
+|   |   |   |   |   |-- orders
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- pos
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- qr-alerts
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- reservations
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- tables
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- billing
+|   |   |   |   |   `-- BillScreen.tsx
+|   |   |   |   |-- orders
+|   |   |   |   |   `-- OrdersScreen.tsx
+|   |   |   |   |-- pos
+|   |   |   |   |   `-- PosScreen.tsx
+|   |   |   |   |-- qr-alerts
+|   |   |   |   |   `-- QrAlertsScreen.tsx
+|   |   |   |   |-- reservations
+|   |   |   |   |   `-- ReservationsScreen.tsx
+|   |   |   |   `-- tables
+|   |   |   |       `-- TablesScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   |-- proxy.ts
+|   |   |   `-- sw.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   |-- tsconfig.sw.json
+|   |   `-- vitest.config.ts
+|   |-- customer
+|   |   |-- messages
+|   |   |   |-- README.md
+|   |   |   |-- en.json
+|   |   |   `-- hi.json
+|   |   |-- public
+|   |   |   |-- icons
+|   |   |   |   |-- icon-192.png
+|   |   |   |   `-- icon-512.png
+|   |   |   |-- sounds
+|   |   |   |   `-- README.md
+|   |   |   `-- manifest.webmanifest
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- bill
+|   |   |   |   |   `-- [orderId]
+|   |   |   |   |       `-- page.tsx
+|   |   |   |   |-- cart
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- feedback
+|   |   |   |   |   `-- [orderId]
+|   |   |   |   |       `-- page.tsx
+|   |   |   |   |-- invalid-session
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- t
+|   |   |   |   |   `-- [token]
+|   |   |   |   |       `-- page.tsx
+|   |   |   |   |-- track
+|   |   |   |   |   `-- [orderId]
+|   |   |   |   |       `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- bill
+|   |   |   |   |   |-- BillScreen.tsx
+|   |   |   |   |   `-- PayButton.tsx
+|   |   |   |   |-- cart
+|   |   |   |   |   `-- CartScreen.tsx
+|   |   |   |   |-- feedback
+|   |   |   |   |   `-- FeedbackScreen.tsx
+|   |   |   |   |-- t
+|   |   |   |   |   `-- MenuScreen.tsx
+|   |   |   |   `-- track
+|   |   |   |       `-- TrackerScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   |-- proxy.ts
+|   |   |   `-- sw.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   |-- tsconfig.sw.json
+|   |   `-- vitest.config.ts
+|   |-- inventory
+|   |   |-- public
+|   |   |   `-- README.md
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- audit
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- dashboard
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- materials
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- purchase-orders
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- recipes
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- stock-in
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- suppliers
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- wastage
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- audit
+|   |   |   |   |   `-- AuditScreen.tsx
+|   |   |   |   |-- dashboard
+|   |   |   |   |   `-- DashboardScreen.tsx
+|   |   |   |   |-- materials
+|   |   |   |   |   `-- MaterialsScreen.tsx
+|   |   |   |   |-- purchase-orders
+|   |   |   |   |   `-- PurchaseOrdersScreen.tsx
+|   |   |   |   |-- recipes
+|   |   |   |   |   `-- RecipesScreen.tsx
+|   |   |   |   |-- stock-in
+|   |   |   |   |   `-- StockInScreen.tsx
+|   |   |   |   |-- suppliers
+|   |   |   |   |   `-- SuppliersScreen.tsx
+|   |   |   |   `-- wastage
+|   |   |   |       `-- WastageScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   `-- proxy.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- kitchen
+|   |   |-- public
+|   |   |   |-- icons
+|   |   |   |   |-- icon-192.png
+|   |   |   |   `-- icon-512.png
+|   |   |   |-- sounds
+|   |   |   |   `-- README.md
+|   |   |   `-- manifest.webmanifest
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- board
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- history
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- stations
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- board
+|   |   |   |   |   `-- BoardScreen.tsx
+|   |   |   |   |-- history
+|   |   |   |   |   `-- HistoryScreen.tsx
+|   |   |   |   `-- stations
+|   |   |   |       `-- StationsScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   |-- proxy.ts
+|   |   |   `-- sw.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   |-- tsconfig.sw.json
+|   |   `-- vitest.config.ts
+|   |-- manager
+|   |   |-- public
+|   |   |   `-- README.md
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- attendance
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- floors
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- menu-stock
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- order-void
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- reservations
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- shifts
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- staff
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- attendance
+|   |   |   |   |   `-- AttendanceScreen.tsx
+|   |   |   |   |-- floors
+|   |   |   |   |   `-- FloorsScreen.tsx
+|   |   |   |   |-- menu-stock
+|   |   |   |   |   `-- MenuStockScreen.tsx
+|   |   |   |   |-- order-void
+|   |   |   |   |   `-- OrderVoidScreen.tsx
+|   |   |   |   |-- reservations
+|   |   |   |   |   `-- ReservationsScreen.tsx
+|   |   |   |   |-- shifts
+|   |   |   |   |   `-- ShiftsScreen.tsx
+|   |   |   |   `-- staff
+|   |   |   |       `-- StaffScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   `-- proxy.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- super-admin
+|   |   |-- public
+|   |   |   `-- README.md
+|   |   |-- src
+|   |   |   |-- app
+|   |   |   |   |-- (app)
+|   |   |   |   |   |-- audit-logs
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- branch-requests
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- dashboard
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- modules
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- onboarding
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- payments
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- restaurants
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   |-- subscriptions
+|   |   |   |   |   |   `-- page.tsx
+|   |   |   |   |   `-- layout.tsx
+|   |   |   |   |-- forbidden
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- login
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- suspended
+|   |   |   |   |   `-- page.tsx
+|   |   |   |   |-- error.tsx
+|   |   |   |   |-- globals.css
+|   |   |   |   |-- layout.tsx
+|   |   |   |   |-- not-found.tsx
+|   |   |   |   |-- page.tsx
+|   |   |   |   `-- providers.tsx
+|   |   |   |-- modules
+|   |   |   |   |-- audit-logs
+|   |   |   |   |   `-- AuditLogsScreen.tsx
+|   |   |   |   |-- branch-requests
+|   |   |   |   |   `-- BranchRequestsScreen.tsx
+|   |   |   |   |-- dashboard
+|   |   |   |   |   `-- DashboardScreen.tsx
+|   |   |   |   |-- modules
+|   |   |   |   |   `-- ModulesScreen.tsx
+|   |   |   |   |-- onboarding
+|   |   |   |   |   `-- OnboardingScreen.tsx
+|   |   |   |   |-- payments
+|   |   |   |   |   `-- PaymentsScreen.tsx
+|   |   |   |   |-- restaurants
+|   |   |   |   |   `-- RestaurantsScreen.tsx
+|   |   |   |   `-- subscriptions
+|   |   |   |       `-- SubscriptionsScreen.tsx
+|   |   |   |-- env.ts
+|   |   |   `-- proxy.ts
+|   |   |-- tests
+|   |   |   `-- e2e
+|   |   |       `-- smoke.spec.ts
+|   |   |-- .env.example
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- next.config.ts
+|   |   |-- package.json
+|   |   |-- playwright.config.ts
+|   |   |-- postcss.config.mjs
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   `-- waiter
+|       |-- public
+|       |   |-- icons
+|       |   |   |-- icon-192.png
+|       |   |   `-- icon-512.png
+|       |   |-- sounds
+|       |   |   `-- README.md
+|       |   `-- manifest.webmanifest
+|       |-- src
+|       |   |-- app
+|       |   |   |-- (app)
+|       |   |   |   |-- ready-orders
+|       |   |   |   |   `-- page.tsx
+|       |   |   |   |-- service-requests
+|       |   |   |   |   `-- page.tsx
+|       |   |   |   |-- tables
+|       |   |   |   |   `-- page.tsx
+|       |   |   |   |-- take-order
+|       |   |   |   |   `-- page.tsx
+|       |   |   |   `-- layout.tsx
+|       |   |   |-- forbidden
+|       |   |   |   `-- page.tsx
+|       |   |   |-- login
+|       |   |   |   `-- page.tsx
+|       |   |   |-- suspended
+|       |   |   |   `-- page.tsx
+|       |   |   |-- error.tsx
+|       |   |   |-- globals.css
+|       |   |   |-- layout.tsx
+|       |   |   |-- not-found.tsx
+|       |   |   |-- page.tsx
+|       |   |   `-- providers.tsx
+|       |   |-- modules
+|       |   |   |-- ready-orders
+|       |   |   |   `-- ReadyOrdersScreen.tsx
+|       |   |   |-- service-requests
+|       |   |   |   `-- ServiceRequestsScreen.tsx
+|       |   |   |-- tables
+|       |   |   |   `-- TablesScreen.tsx
+|       |   |   `-- take-order
+|       |   |       `-- TakeOrderScreen.tsx
+|       |   |-- env.ts
+|       |   |-- proxy.ts
+|       |   `-- sw.ts
+|       |-- tests
+|       |   `-- e2e
+|       |       `-- smoke.spec.ts
+|       |-- .env.example
+|       |-- README.md
+|       |-- eslint.config.mjs
+|       |-- next.config.ts
+|       |-- package.json
+|       |-- playwright.config.ts
+|       |-- postcss.config.mjs
+|       |-- tsconfig.json
+|       |-- tsconfig.sw.json
+|       `-- vitest.config.ts
+|-- docs
+|   |-- adr
+|   |   |-- 0001-use-turborepo-monorepo.md
+|   |   |-- 0002-auth-backend-jwt.md
+|   |   `-- README.md
+|   |-- runbooks
+|   |   |-- README.md
+|   |   `-- deploy.md
+|   `-- architecture.md
+|-- packages
+|   |-- api-client
+|   |   |-- src
+|   |   |   |-- api.test.ts
+|   |   |   |-- api.ts
+|   |   |   |-- errors.ts
+|   |   |   |-- index.ts
+|   |   |   `-- tenant.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- auth-client
+|   |   |-- src
+|   |   |   |-- guards.test.ts
+|   |   |   |-- guards.ts
+|   |   |   |-- index.ts
+|   |   |   `-- session.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- config
+|   |   |-- src
+|   |   |   |-- apps.ts
+|   |   |   |-- index.ts
+|   |   |   |-- order-status.ts
+|   |   |   |-- permissions.ts
+|   |   |   |-- roles.ts
+|   |   |   |-- routes.ts
+|   |   |   |-- service-requests.ts
+|   |   |   |-- table-status.test.ts
+|   |   |   `-- table-status.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- eslint-config
+|   |   |-- README.md
+|   |   |-- base.mjs
+|   |   |-- next.mjs
+|   |   |-- package.json
+|   |   `-- react.mjs
+|   |-- features
+|   |   |-- src
+|   |   |   |-- attendance
+|   |   |   |   |-- api
+|   |   |   |   |   `-- attendance.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- AttendancePanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useAttendance.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- attendance.schema.test.ts
+|   |   |   |   |   `-- attendance.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- billing
+|   |   |   |   |-- api
+|   |   |   |   |   `-- billing.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- BillingPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useBilling.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- billing.schema.test.ts
+|   |   |   |   |   |-- billing.schema.ts
+|   |   |   |   |   |-- payment.schema.test.ts
+|   |   |   |   |   `-- payment.schema.ts
+|   |   |   |   |-- utils
+|   |   |   |   |   |-- calculate-bill.test.ts
+|   |   |   |   |   |-- calculate-bill.ts
+|   |   |   |   |   |-- split-bill.test.ts
+|   |   |   |   |   `-- split-bill.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- branches
+|   |   |   |   |-- api
+|   |   |   |   |   `-- branches.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- BranchesPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useBranches.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- branches.schema.test.ts
+|   |   |   |   |   `-- branches.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- branding
+|   |   |   |   |-- api
+|   |   |   |   |   `-- branding.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- BrandingPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useBranding.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- branding.schema.test.ts
+|   |   |   |   |   `-- branding.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- cart
+|   |   |   |   |-- components
+|   |   |   |   |   `-- CartPanel.tsx
+|   |   |   |   |-- cart.store.test.ts
+|   |   |   |   |-- cart.store.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- customers
+|   |   |   |   |-- api
+|   |   |   |   |   `-- customers.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- CustomersPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useCustomers.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- customers.schema.test.ts
+|   |   |   |   |   `-- customers.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- feedback
+|   |   |   |   |-- api
+|   |   |   |   |   `-- feedback.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- FeedbackPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useFeedback.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- feedback.schema.test.ts
+|   |   |   |   |   `-- feedback.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- inventory
+|   |   |   |   |-- audit
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- audit.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- AuditPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useAudit.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- audit.schema.test.ts
+|   |   |   |   |   |   `-- audit.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- materials
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- materials.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- MaterialsPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useMaterials.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- materials.schema.test.ts
+|   |   |   |   |   |   `-- materials.schema.ts
+|   |   |   |   |   |-- utils
+|   |   |   |   |   |   |-- low-stock.test.ts
+|   |   |   |   |   |   `-- low-stock.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- purchase-orders
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- purchase-orders.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- PurchaseOrdersPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- usePurchaseOrders.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- purchase-orders.schema.test.ts
+|   |   |   |   |   |   `-- purchase-orders.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- recipes
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- recipes.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- RecipesPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useRecipes.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- recipes.schema.test.ts
+|   |   |   |   |   |   `-- recipes.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- stock-in
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- stock-in.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- StockInPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useStockIn.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- stock-in.schema.test.ts
+|   |   |   |   |   |   `-- stock-in.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- suppliers
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- suppliers.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- SuppliersPanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useSuppliers.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- suppliers.schema.test.ts
+|   |   |   |   |   |   `-- suppliers.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   |-- wastage
+|   |   |   |   |   |-- api
+|   |   |   |   |   |   `-- wastage.api.ts
+|   |   |   |   |   |-- components
+|   |   |   |   |   |   `-- WastagePanel.tsx
+|   |   |   |   |   |-- hooks
+|   |   |   |   |   |   `-- useWastage.ts
+|   |   |   |   |   |-- schemas
+|   |   |   |   |   |   |-- wastage.schema.test.ts
+|   |   |   |   |   |   `-- wastage.schema.ts
+|   |   |   |   |   |-- index.ts
+|   |   |   |   |   `-- types.ts
+|   |   |   |   `-- index.ts
+|   |   |   |-- kds
+|   |   |   |   |-- api
+|   |   |   |   |   `-- kds.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- KdsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useKds.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- kds.schema.test.ts
+|   |   |   |   |   `-- kds.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- kot
+|   |   |   |   |-- api
+|   |   |   |   |   `-- kot.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- KotPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useKot.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- kot.schema.test.ts
+|   |   |   |   |   `-- kot.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- loyalty
+|   |   |   |   |-- api
+|   |   |   |   |   `-- loyalty.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- LoyaltyPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useLoyalty.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- loyalty.schema.test.ts
+|   |   |   |   |   `-- loyalty.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- menu
+|   |   |   |   |-- api
+|   |   |   |   |   `-- menu.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- MenuPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useMenu.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- menu.schema.test.ts
+|   |   |   |   |   `-- menu.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- notifications
+|   |   |   |   |-- api
+|   |   |   |   |   `-- notifications.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- NotificationsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useNotifications.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- notifications.schema.test.ts
+|   |   |   |   |   `-- notifications.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- orders
+|   |   |   |   |-- api
+|   |   |   |   |   `-- orders.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- OrdersPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   |-- useMarkReady.ts
+|   |   |   |   |   `-- useOrders.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- create-order.schema.test.ts
+|   |   |   |   |   |-- create-order.schema.ts
+|   |   |   |   |   |-- orders.schema.test.ts
+|   |   |   |   |   `-- orders.schema.ts
+|   |   |   |   |-- utils
+|   |   |   |   |   |-- status-flow.test.ts
+|   |   |   |   |   `-- status-flow.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- permissions
+|   |   |   |   |-- Can.tsx
+|   |   |   |   |-- can.test.ts
+|   |   |   |   |-- can.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- profit-loss
+|   |   |   |   |-- api
+|   |   |   |   |   `-- profit-loss.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- ProfitLossPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useProfitLoss.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- profit-loss.schema.test.ts
+|   |   |   |   |   `-- profit-loss.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- reports
+|   |   |   |   |-- api
+|   |   |   |   |   `-- reports.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- ReportsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useReports.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- reports.schema.test.ts
+|   |   |   |   |   `-- reports.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- reservations
+|   |   |   |   |-- api
+|   |   |   |   |   `-- reservations.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- ReservationsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useReservations.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- reservations.schema.test.ts
+|   |   |   |   |   `-- reservations.schema.ts
+|   |   |   |   |-- utils
+|   |   |   |   |   |-- reservation-rules.test.ts
+|   |   |   |   |   `-- reservation-rules.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- service-requests
+|   |   |   |   |-- api
+|   |   |   |   |   `-- service-requests.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- ServiceRequestsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useServiceRequests.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- service-requests.schema.test.ts
+|   |   |   |   |   `-- service-requests.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- staff
+|   |   |   |   |-- api
+|   |   |   |   |   `-- staff.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   |-- StaffForm.tsx
+|   |   |   |   |   `-- StaffPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useStaff.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- staff-form.schema.test.ts
+|   |   |   |   |   |-- staff-form.schema.ts
+|   |   |   |   |   |-- staff.schema.test.ts
+|   |   |   |   |   `-- staff.schema.ts
+|   |   |   |   |-- utils
+|   |   |   |   |   |-- role-id.test.ts
+|   |   |   |   |   `-- role-id.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- subscriptions
+|   |   |   |   |-- api
+|   |   |   |   |   `-- subscriptions.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- SubscriptionsPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useSubscriptions.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- subscriptions.schema.test.ts
+|   |   |   |   |   `-- subscriptions.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- table-qr
+|   |   |   |   |-- api
+|   |   |   |   |   `-- table-qr.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   `-- TableQrPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useTableQr.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- table-qr.schema.test.ts
+|   |   |   |   |   `-- table-qr.schema.ts
+|   |   |   |   |-- utils
+|   |   |   |   |   |-- table-qr-image.test.ts
+|   |   |   |   |   `-- table-qr-image.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- tables
+|   |   |   |   |-- api
+|   |   |   |   |   `-- tables.api.ts
+|   |   |   |   |-- components
+|   |   |   |   |   |-- TableCard.tsx
+|   |   |   |   |   |-- TableStatusBadge.test.tsx
+|   |   |   |   |   |-- TableStatusBadge.tsx
+|   |   |   |   |   `-- TablesPanel.tsx
+|   |   |   |   |-- hooks
+|   |   |   |   |   `-- useTables.ts
+|   |   |   |   |-- schemas
+|   |   |   |   |   |-- tables.schema.test.ts
+|   |   |   |   |   `-- tables.schema.ts
+|   |   |   |   |-- index.ts
+|   |   |   |   `-- types.ts
+|   |   |   `-- voice-order
+|   |   |       |-- components
+|   |   |       |   `-- VoiceOrderPanel.tsx
+|   |   |       |-- index.ts
+|   |   |       |-- parse-order-text.test.ts
+|   |   |       |-- parse-order-text.ts
+|   |   |       |-- speech.ts
+|   |   |       `-- types.ts
+|   |   |-- README.md
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   |-- vitest.config.ts
+|   |   `-- vitest.setup.ts
+|   |-- offline
+|   |   |-- src
+|   |   |   |-- db.ts
+|   |   |   |-- index.ts
+|   |   |   |-- queue-order.test.ts
+|   |   |   |-- queue-order.ts
+|   |   |   |-- sync.ts
+|   |   |   `-- useOnlineStatus.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   `-- vitest.config.ts
+|   |-- realtime
+|   |   |-- src
+|   |   |   |-- events.ts
+|   |   |   |-- index.ts
+|   |   |   |-- socket.ts
+|   |   |   |-- useOrderRealtime.ts
+|   |   |   |-- useServiceRequests.ts
+|   |   |   `-- useWakeLock.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   `-- tsconfig.json
+|   |-- test-utils
+|   |   |-- src
+|   |   |   |-- fixtures.ts
+|   |   |   |-- handlers.ts
+|   |   |   |-- index.ts
+|   |   |   |-- render.tsx
+|   |   |   `-- server.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   `-- tsconfig.json
+|   |-- tsconfig
+|   |   |-- README.md
+|   |   |-- base.json
+|   |   |-- library.json
+|   |   |-- nextjs.json
+|   |   `-- package.json
+|   |-- types
+|   |   |-- src
+|   |   |   |-- api.ts
+|   |   |   |-- index.ts
+|   |   |   |-- order.ts
+|   |   |   |-- roles.ts
+|   |   |   |-- staff.ts
+|   |   |   |-- table.ts
+|   |   |   `-- tenant.ts
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   `-- tsconfig.json
+|   |-- ui
+|   |   |-- src
+|   |   |   |-- components
+|   |   |   |   |-- data
+|   |   |   |   |   `-- data-table.tsx
+|   |   |   |   |-- domain
+|   |   |   |   |   |-- order-type-chip.tsx
+|   |   |   |   |   |-- price-tag.tsx
+|   |   |   |   |   `-- status-dot.tsx
+|   |   |   |   |-- feedback
+|   |   |   |   |   |-- empty-state.tsx
+|   |   |   |   |   |-- error-state.tsx
+|   |   |   |   |   |-- loader.tsx
+|   |   |   |   |   `-- toaster.tsx
+|   |   |   |   |-- layout
+|   |   |   |   |   |-- app-shell.tsx
+|   |   |   |   |   |-- mobile-nav.tsx
+|   |   |   |   |   |-- page-header.tsx
+|   |   |   |   |   |-- sidebar.tsx
+|   |   |   |   |   `-- topbar.tsx
+|   |   |   |   `-- primitives
+|   |   |   |       |-- button.test.tsx
+|   |   |   |       |-- button.tsx
+|   |   |   |       `-- input.tsx
+|   |   |   |-- lib
+|   |   |   |   |-- cn.test.ts
+|   |   |   |   `-- cn.ts
+|   |   |   |-- styles
+|   |   |   |   |-- print.css
+|   |   |   |   `-- theme.css
+|   |   |   `-- index.ts
+|   |   |-- README.md
+|   |   |-- components.json
+|   |   |-- eslint.config.mjs
+|   |   |-- package.json
+|   |   |-- tsconfig.json
+|   |   |-- vitest.config.ts
+|   |   `-- vitest.setup.ts
+|   `-- utils
+|       |-- src
+|       |   |-- date.test.ts
+|       |   |-- date.ts
+|       |   |-- id.test.ts
+|       |   |-- id.ts
+|       |   |-- index.ts
+|       |   |-- money.test.ts
+|       |   `-- money.ts
+|       |-- eslint.config.mjs
+|       |-- package.json
+|       |-- tsconfig.json
+|       `-- vitest.config.ts
+|-- scripts
+|   |-- README.md
+|   `-- seed.ts
+|-- .env.example
+|-- .gitignore
+|-- .npmrc
+|-- .nvmrc
+|-- .prettierrc
+|-- CONTRIBUTING.md
+|-- README.md
+|-- commitlint.config.mjs
+|-- eslint.config.mjs
+|-- package-lock.json
+|-- package.json
+|-- tsconfig.base.json
+`-- turbo.json

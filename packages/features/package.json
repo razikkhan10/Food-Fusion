@@ -1,0 +1,71 @@
+{
+  "name": "@ff/features",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Business logic, domain-wise. Import via @ff/features/<domain>",
+  "exports": {
+    "./billing": "./src/billing/index.ts",
+    "./orders": "./src/orders/index.ts",
+    "./kot": "./src/kot/index.ts",
+    "./kds": "./src/kds/index.ts",
+    "./tables": "./src/tables/index.ts",
+    "./table-qr": "./src/table-qr/index.ts",
+    "./reservations": "./src/reservations/index.ts",
+    "./menu": "./src/menu/index.ts",
+    "./cart": "./src/cart/index.ts",
+    "./voice-order": "./src/voice-order/index.ts",
+    "./service-requests": "./src/service-requests/index.ts",
+    "./customers": "./src/customers/index.ts",
+    "./loyalty": "./src/loyalty/index.ts",
+    "./feedback": "./src/feedback/index.ts",
+    "./staff": "./src/staff/index.ts",
+    "./attendance": "./src/attendance/index.ts",
+    "./reports": "./src/reports/index.ts",
+    "./profit-loss": "./src/profit-loss/index.ts",
+    "./subscriptions": "./src/subscriptions/index.ts",
+    "./branches": "./src/branches/index.ts",
+    "./branding": "./src/branding/index.ts",
+    "./notifications": "./src/notifications/index.ts",
+    "./permissions": "./src/permissions/index.ts",
+    "./inventory": "./src/inventory/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*"
+  },
+  "dependencies": {
+    "@ff/api-client": "*",
+    "@ff/config": "*",
+    "@ff/types": "*",
+    "@ff/utils": "*",
+    "@ff/ui": "*",
+    "@ff/realtime": "*",
+    "@ff/offline": "*",
+    "@tanstack/react-query": "^5.62.0",
+    "zod": "^3.24.1",
+    "zustand": "^5.0.2",
+    "react-hook-form": "^7.54.0",
+    "@hookform/resolvers": "^3.9.1",
+    "class-variance-authority": "^0.7.1",
+    "qrcode": "^1.5.4",
+    "react-to-print": "^3.0.2",
+    "xlsx": "^0.18.5",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/qrcode": "^1.5.5"
+  }
+}
