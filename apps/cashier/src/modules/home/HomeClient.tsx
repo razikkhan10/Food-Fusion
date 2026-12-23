@@ -1,4 +1,7 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { TablesBoard } from "../tables/components/TablesBoard";
 import { useHome } from "./hooks/useHome";
 import { HomeHeader } from "./components/HomeHeader";
 import { HomeContent } from "./components/HomeContent";
@@ -9,8 +12,23 @@ import { HomeSidebar } from "./HomeSidebar";
 import { HomeIcon } from "./HomeIcon";
 import pattern from "./assets/food-pattern.png";
 
-export function HomeClient() {
+export function HomeClient({ tablesPage = false }: { tablesPage?: boolean }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const isHomePreview =
+    process.env.NODE_ENV === "development" && pathname === "/login/home-preview";
+  const [previewTables, setPreviewTables] = useState(false);
+  const showingTables = tablesPage || (isHomePreview && previewTables);
   const controller = useHome();
+
+  function returnHome() {
+    if (isHomePreview) {
+      controller.home();
+      setPreviewTables(false);
+    } else {
+      router.push("/home");
+    }
+  }
   const {
     mobile,
     drawer,
@@ -33,9 +51,11 @@ export function HomeClient() {
   } = controller;
   return (
     <div
-      data-home={!board && !panel}
+      data-tables-expanded={showingTables && !mini && !mobile}
+      data-tables={showingTables}
+      data-home={!showingTables && !board && !panel}
       data-chat={helper && !panel}
-      className="group/screen fixed inset-0 z-40 flex h-dvh overflow-hidden bg-white text-[13px] text-[#111111] [--chat-inset:max(4.6875vw,6.25em)] [--chat-width:clamp(318px,calc(25vw_-_48px),492px)] md:text-[14px] min-[90rem]:text-[clamp(14px,min(.97222vw,1.6vh),21px)] min-[90rem]:data-[home=true]:text-[clamp(14px,min(1.094vw,1.56vh),21px)] [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-orange-500"
+      className="group/screen fixed inset-0 z-40 flex h-dvh overflow-hidden bg-white text-[13px] text-[#111111] [--chat-inset:max(4.6875vw,6.25em)] [--chat-width:clamp(318px,calc(25vw_-_48px),492px)] md:text-[14px] min-[90rem]:text-[clamp(14px,min(.97222vw,1.6vh),21px)] min-[90rem]:data-[home=true]:text-[clamp(14px,min(1.094vw,1.56vh),21px)] [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-orange-500 min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type]:w-[clamp(350px,21.5vw,414px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:top-[32.5%]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:w-[255px]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:gap-[clamp(8px,calc((67.5dvh_-_8*clamp(48px,5.34dvh,72px))_/_8),46px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button]:h-[clamp(48px,5.34dvh,72px)] min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button>svg]:size-[clamp(48px,5.34dvh,72px)] [&[data-tables=true]_nav>button[aria-current=page]]:rounded-[48px] [&[data-tables=true]_nav>button[aria-current=page]]:bg-[#D79555]"
       style={{
         backgroundImage: "url(" + (typeof pattern === "string" ? pattern : pattern.src) + ")",
         backgroundSize: "86.857em 98.286em",
@@ -49,10 +69,35 @@ export function HomeClient() {
           className="fixed inset-0 z-30 bg-black/20 md:hidden"
         />
       )}
-      <HomeSidebar {...{ board, mini, mobile, collapse, drawer, navigate }} />
-      <main className="flex min-w-0 flex-1 flex-col px-4 pt-[3vh] md:px-[1.714em] min-[72rem]:pt-[3.7vh] min-[87.5rem]:pt-[5.99vh] min-[87.5rem]:pr-[2.28571em] min-[87.5rem]:pl-[2.21429em] min-[87.5rem]:group-data-[home=true]/screen:px-[1.714em] min-[87.5rem]:group-data-[home=true]/screen:pt-[3.55vh]">
-        <HomeHeader {...controller} />
-        <HomeContent {...controller} />
+      <HomeSidebar
+        {...{ mini, mobile, collapse, drawer }}
+        board={showingTables || board}
+        navigate={(name) => {
+          if (name === "Tables") {
+            drawer(false);
+            if (showingTables) return;
+            if (isHomePreview) {
+              controller.home();
+              setPreviewTables(true);
+            } else {
+              router.push("/tables");
+            }
+          } else if (name === "Home" && showingTables) {
+            returnHome();
+          } else {
+            navigate(name);
+          }
+        }}
+      />
+      <main className="flex min-w-0 flex-1 flex-col px-4 pt-[3vh] md:px-[1.714em] min-[72rem]:pt-[3.7vh] min-[87.5rem]:pt-[5.99vh] min-[87.5rem]:pr-[2.28571em] min-[87.5rem]:pl-[2.21429em] min-[87.5rem]:group-data-[home=true]/screen:px-[1.714em] min-[87.5rem]:group-data-[home=true]/screen:pt-[3.55vh] min-[105rem]:group-data-[tables=true]/screen:px-9! min-[105rem]:group-data-[tables=true]/screen:pt-[4vh]!">
+        {showingTables ? (
+          <TablesBoard {...controller} onBack={returnHome} />
+        ) : (
+          <>
+            <HomeHeader {...controller} />
+            <HomeContent {...controller} />
+          </>
+        )}
       </main>
       {panel && (
         <button
@@ -86,7 +131,7 @@ export function HomeClient() {
             choose={choose}
             edit={schedule}
             remove={remove}
-            start={start}
+            start={showingTables ? () => controller.popup("Choose a table") : start}
             review={inspect}
             filter={filterPanel}
           />

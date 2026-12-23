@@ -15,5 +15,6 @@ export type Booking = {
   phone: string;
   when: string;
   people: number;
+  table?: number;
 };
 export type Data = { orders: Order[]; bookings: Booking[]; next: number };

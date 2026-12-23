@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { button, field, menu, total } from "./model";
+import { button, field, menu, tables, total } from "./model";
 import { Modal } from "./components/Modal";
 import type { Booking, Order } from "./types/home.types";
 
@@ -123,6 +123,7 @@ export function BookingForm({
             phone: String(f.get("phone")),
             when: String(f.get("when")),
             people: Number(f.get("people")),
+            table: Number(f.get("table")) || undefined,
           });
         }}
       >
@@ -168,6 +169,19 @@ export function BookingForm({
             name="people"
             required
           />
+        </label>
+        <label className="block">
+          Assigned table (optional)
+          <select className={field} name="table" defaultValue={booking.table ?? ""}>
+            <option value="">Unassigned</option>
+            {[...tables]
+              .sort((a, b) => a.id - b.id)
+              .map((table) => (
+                <option key={table.id} value={table.id}>
+                  Table {table.id} · {table.seats} seats
+                </option>
+              ))}
+          </select>
         </label>
         <button className={button + " w-full"}>Save booking</button>
       </form>
