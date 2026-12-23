@@ -30,7 +30,8 @@ export function HomeSidebar({ board, mini, mobile, collapse, drawer, navigate }:
           ? "md:max-[72rem]:absolute md:max-[72rem]:w-[19.714em]!"
           : mini
             ? ""
-            : "min-[72rem]:w-[19.714em]!") +
+            : "min-[72rem]:w-[19.714em]!"
+        ).concat(" ") +
         (mobile ? "z-40 max-md:fixed max-md:w-60" : "max-md:hidden")
       }
     >
@@ -101,7 +102,7 @@ export function HomeSidebar({ board, mini, mobile, collapse, drawer, navigate }:
               onClick={() => navigate(name)}
               className={
                 "flex items-center gap-[1.68em] rounded-full " +
-                (board ? "font-medium" : "font-bold") +
+                (board ? "font-medium" : "font-bold").concat(" ") +
                 (active ? "bg-[#d79555] text-white" : "text-[#707070] hover:bg-orange-50")
               }
             >
