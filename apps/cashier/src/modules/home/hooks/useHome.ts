@@ -1,6 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { initial, tables, modes, label } from "../model";
+import { initial, tables, modes, label, newOrder } from "../model";
 import type { Booking, Order, Data } from "../types/home.types";
 const key = "food-fusion:cashier:home-demo:v1";
 
@@ -47,7 +47,7 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-export function useHome() {
+export function useHome(selectedOrderId?: number) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [session, setSession] = useState(loadSession);
   const { data, storageError } = ready ? session : serverSession;
@@ -56,9 +56,9 @@ export function useHome() {
     [floor, setFloor] = useState(0),
     [mini, collapse] = useState(false),
     [mobile, drawer] = useState(false);
-  const [panel, open] = useState(false),
+  const [panel, open] = useState(Boolean(selectedOrderId)),
     [helper, chat] = useState(false),
-    [selected, choose] = useState<number>(),
+    [selected, choose] = useState(selectedOrderId),
     [q, search] = useState(""),
     [searching, showSearch] = useState(false);
   const [draft, edit] = useState<Order>(),
@@ -97,17 +97,8 @@ export function useHome() {
     onlyFree(free);
     setFloor(0);
   }
-  function create(table = 0) {
-    edit({
-      table,
-      mode: table ? "Dine In" : mode,
-      items: [],
-      id: data.next,
-      guest: "",
-      created: 0,
-      phone: "",
-      address: "",
-    });
+  function create(table = 0, orderMode = mode) {
+    edit(newOrder(data.next, table, orderMode));
   }
   function start() {
     if (mode !== "Dine In") create();

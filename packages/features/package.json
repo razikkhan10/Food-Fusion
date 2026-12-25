@@ -5,6 +5,7 @@
   "description": "Business logic, domain-wise. Import via @ff/features/<domain>",
   "exports": {
     "./billing": "./src/billing/index.ts",
+    "./billing/receipt": "./src/billing/utils/receipt-pdf.ts",
     "./orders": "./src/orders/index.ts",
     "./kot": "./src/kot/index.ts",
     "./kds": "./src/kds/index.ts",

@@ -13,6 +13,7 @@ const entries = [
   "Logout",
 ] as const;
 type Props = {
+  menuActive?: boolean;
   board: boolean;
   mini: boolean;
   mobile: boolean;
@@ -20,7 +21,15 @@ type Props = {
   drawer: (value: boolean) => void;
   navigate: (name: string) => void;
 };
-export function HomeSidebar({ board, mini, mobile, collapse, drawer, navigate }: Props) {
+export function HomeSidebar({
+  board,
+  mini,
+  mobile,
+  collapse,
+  drawer,
+  navigate,
+  menuActive = false,
+}: Props) {
   const hidden = mobile ? "" : mini ? "md:hidden" : "md:max-[72rem]:hidden";
   return (
     <aside
@@ -91,8 +100,8 @@ export function HomeSidebar({ board, mini, mobile, collapse, drawer, navigate }:
           " max-md:top-[max(29%,213px)] max-md:left-6 max-md:w-44 max-md:gap-3"
         }
       >
-        {entries.map((name, i) => {
-          const active = board ? i === 2 : i === 0;
+        {entries.map((name) => {
+          const active = menuActive ? name === "Menu" : board ? name === "Tables" : name === "Home";
           return (
             <button
               key={name}

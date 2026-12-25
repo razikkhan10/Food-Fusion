@@ -8,6 +8,7 @@ import { AppShell, type NavItem } from "@ff/ui";
 const NAV: NavItem[] = [
   { href: "/pos", label: "Pos" },
   { href: "/tables", label: "Tables" },
+  { href: "/menu", label: "Menu" },
   { href: "/orders", label: "Orders" },
   { href: "/reservations", label: "Reservations" },
   { href: "/qr-alerts", label: "Qr Alerts" },

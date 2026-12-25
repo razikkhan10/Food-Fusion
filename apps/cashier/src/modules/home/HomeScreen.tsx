@@ -23,10 +23,12 @@ const poppins = localFont({
     { path: "./assets/poppins-latin-700-normal.woff2", weight: "700" },
   ],
 });
-export function HomeScreen({ tablesPage = false }: { tablesPage?: boolean } = {}) {
+type Props = { tablesPage?: boolean; menuPage?: boolean; selectedOrderId?: number };
+
+export function HomeScreen(props: Props) {
   return (
     <div className={poppins.className + " " + brand.variable}>
-      <HomeClient tablesPage={tablesPage} />
+      <HomeClient {...props} />
     </div>
   );
 }

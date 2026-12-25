@@ -29,8 +29,14 @@ export function OrderPanel({
     (label(o) + " " + o.guest + " #" + o.id).toLowerCase().includes(q.toLowerCase().trim()),
   );
   return (
-    <div className="h-full [scrollbar-width:none] overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em] text-[clamp(14px,1.09375vw,23px)]">
-      <button onClick={start} className={button + " h-[3em]! w-full gap-[.9em] bg-[#d79555]!"}>
+    <div className="h-full [scrollbar-width:none] overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em] text-[clamp(14px,1.09375vw,23px)] group-data-[dine=true]/screen:text-[clamp(13px,.85vw,16px)]">
+      <button
+        onClick={start}
+        className={
+          button +
+          " h-[3em]! w-full gap-[.9em] bg-[#d79555]! group-data-[dine=true]/screen:text-[clamp(13px,.9vw,16px)]"
+        }
+      >
         <Plus size={18} />
         Create New Order
       </button>

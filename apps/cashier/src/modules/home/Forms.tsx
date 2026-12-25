@@ -13,7 +13,7 @@ export function OrderForm({
   close: () => void;
 }) {
   const [items, set] = useState(order.items);
-  const [show, toggle] = useState(!order.table || !!total(items));
+  const [show, toggle] = useState(!order.table || !!total(items, order.itemDetails));
   return (
     <Modal title={order.table ? "Table " + order.table + " · Dine In" : order.mode} close={close}>
       <form
@@ -70,7 +70,7 @@ export function OrderForm({
           onClick={() => toggle(!show)}
         >
           {show ? "Hide menu" : "Add menu items +"}
-          <span>₹{total(items)}</span>
+          <span>₹{total(items, order.itemDetails)}</span>
         </button>
         {show &&
           menu.map(([name, price], i) => (
@@ -94,7 +94,10 @@ export function OrderForm({
               <span className="order-2">{items[i] ?? 0}</span>
             </div>
           ))}
-        <button className={button + " w-full"} disabled={!order.table && !total(items)}>
+        <button
+          className={button + " w-full"}
+          disabled={!order.table && !total(items, order.itemDetails)}
+        >
           {order.created ? "Save changes" : order.table ? "Book Table" : "Create Order"}
         </button>
       </form>
