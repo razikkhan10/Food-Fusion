@@ -8,3 +8,149 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/features/src";
 @import "@ff/ui/styles/print.css";
+
+/* Load the bundled fonts through CSS so screens never import font configuration. */
+@font-face {
+  font-family: "Cashier Poppins";
+  src: url("../fonts/poppins-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cashier Poppins";
+  src: url("../fonts/poppins-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cashier Poppins";
+  src: url("../fonts/poppins-latin-600-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cashier Poppins";
+  src: url("../fonts/poppins-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cashier Montserrat Alternates";
+  src: url("../fonts/brand.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Cashier appearance tokens apply across Home, Menu, Tables and Dine-in. */
+:root {
+  --cashier-poppins: "Cashier Poppins";
+  --ff-home-brand: "Cashier Montserrat Alternates", var(--cashier-poppins), sans-serif;
+  --cashier-primary: #d79555;
+  --cashier-primary-ink: #a56328;
+  --cashier-primary-hover: #be7736;
+  --cashier-soft: #ffead5;
+  --cashier-surface: #fff;
+  --cashier-raised: #f5f5f4;
+  --cashier-warm: #fff7ee;
+  --cashier-text: #111;
+  --cashier-muted: #57534e;
+  --cashier-border: #e7e5e4;
+  --cashier-button-radius: 9999px;
+  --cashier-button-padding: 1.25rem;
+  --cashier-button-height: 2.5rem;
+  --cashier-home-tile: clamp(108px, 8vw, 144px);
+}
+
+:root[data-cashier-theme="sage"] {
+  --cashier-primary: #50784f;
+  --cashier-primary-ink: #355a37;
+  --cashier-primary-hover: #406643;
+  --cashier-soft: #e1eddd;
+  --cashier-warm: #f0f7ed;
+}
+
+/* Dark mode changes the same semantic surfaces as the light palettes. */
+:root[data-cashier-theme="dark"] {
+  color-scheme: dark;
+  --cashier-primary: #965c2e;
+  --cashier-primary-ink: #f4b781;
+  --cashier-primary-hover: #7a4826;
+  --cashier-soft: #302621;
+  --cashier-surface: #201d1b;
+  --cashier-raised: #2c2724;
+  --cashier-warm: #352a23;
+  --cashier-text: #f8f1eb;
+  --cashier-muted: #d4c6ba;
+  --cashier-border: #51443a;
+}
+
+@theme inline {
+  --color-cashier-surface: var(--cashier-surface);
+  --color-cashier-raised: var(--cashier-raised);
+  --color-cashier-warm: var(--cashier-warm);
+  --color-cashier-text: var(--cashier-text);
+  --color-cashier-muted: var(--cashier-muted);
+  --color-cashier-border: var(--cashier-border);
+}
+
+.cashier-pattern {
+  background-image: var(--cashier-pattern-image);
+  background-size: 86.857em 98.286em;
+  background-position: -23.29em 0;
+}
+
+:root[data-cashier-theme="dark"] .cashier-pattern {
+  background-image: none;
+}
+
+:root[data-cashier-theme="dark"] [data-cashier-shell] :is(aside, header, nav) {
+  background-color: var(--cashier-surface);
+  border-color: var(--cashier-border);
+}
+
+.cashier-ui {
+  font-family: var(--cashier-poppins), sans-serif;
+}
+
+:root[data-cashier-font="system"] :is(body, .cashier-ui) {
+  font-family: system-ui, sans-serif;
+}
+
+:root[data-cashier-font="montserrat"] :is(body, .cashier-ui) {
+  font-family: var(--ff-home-brand);
+}
+
+@layer components {
+  .cashier-primary-button {
+    @apply inline-flex items-center justify-center gap-2 font-medium text-white transition disabled:opacity-50;
+    height: var(--cashier-button-height);
+    border-radius: var(--cashier-button-radius);
+    padding-inline: var(--cashier-button-padding);
+    background-color: var(--cashier-primary);
+  }
+
+  .cashier-primary-button:hover:not(:disabled) {
+    background-color: var(--cashier-primary-hover);
+  }
+
+  .cashier-card {
+    background-color: var(--cashier-surface);
+  }
+}
+
+/* A single input style for forms, filters and selects. */
+@utility cashier-field {
+  @apply border-cashier-border bg-cashier-surface block w-full rounded-xl border px-3 py-2;
+  &:focus {
+    outline-color: var(--cashier-primary);
+  }
+}

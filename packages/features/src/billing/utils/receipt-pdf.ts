@@ -50,7 +50,8 @@ export function downloadReceiptPdf(receipt: Receipt) {
     (height, row) => height + row.name.length * 4 + row.extras.length * 3.5 + 8,
     0,
   );
-  const height = 107 + listHeight + Math.max(0, customer.length - 1) * 4;
+  const height =
+    (receipt.table > 0 ? 107 : 101) + listHeight + Math.max(0, customer.length - 1) * 4;
   const pdf = new jsPDF({ unit: "mm", format: [width, height], orientation: "portrait" });
   pdf.setProperties({
     title: `Food Fusion | Receipt #${receipt.orderNumber}`,
@@ -76,10 +77,14 @@ export function downloadReceiptPdf(receipt: Receipt) {
   pdf.text(date, 29, y);
   customer.forEach((line, index) => pdf.text(line, 29, y + 6 + index * 4));
   y += 12 + Math.max(0, customer.length - 1) * 4;
-  pdf.setFont("helvetica", "normal").setFontSize(8).setTextColor(muted);
-  pdf.text("TABLE", inset, y);
-  pdf.setFont("helvetica", "bold").setFontSize(9).setTextColor(ink);
-  pdf.text(String(receipt.table), 29, y);
+  if (receipt.table > 0) {
+    pdf.setFont("helvetica", "normal").setFontSize(8).setTextColor(muted);
+    pdf.text("TABLE", inset, y);
+    pdf.setFont("helvetica", "bold").setFontSize(9).setTextColor(ink);
+    pdf.text(String(receipt.table), 29, y);
+  } else {
+    y -= 6;
+  }
 
   y += 5;
   pdf.setFillColor(pale).roundedRect(inset, y, right - inset, 7, 1, 1, "F");

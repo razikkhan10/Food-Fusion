@@ -1,19 +1,23 @@
 "use client";
 
+// Cashier sign-in.
+
+import { Button } from "@/components/Button";
+
 import type { StaticImageData } from "next/image";
 import { useState } from "react";
-import LoginForm from "@/modules/auth/LoginForm";
+import LoginForm from "@/components/LoginForm";
 
 // Common
-import background from "../../../public/assets/common/Background.svg";
-import brandName from "../../../public/assets/common/FOOD FUSION.svg";
-import logo from "../../../public/assets/common/logo.svg";
+import background from "@/images/auth/login-background.svg";
+import brandName from "@/images/auth/food-fusion-wordmark.svg";
+import logo from "@/images/auth/food-fusion-logo.svg";
 
 // Role card images
-import captain from "../../../public/assets/roles/Captain.svg";
-import cashier from "../../../public/assets/roles/Billing.svg";
-import chef from "../../../public/assets/roles/Chef.svg";
-import staff from "../../../public/assets/roles/Staff.svg";
+import captain from "@/images/auth/captain-role.svg";
+import cashier from "@/images/auth/cashier-role.svg";
+import chef from "@/images/auth/chef-role.svg";
+import staff from "@/images/auth/staff-role.svg";
 
 interface Role {
   id: "cashier" | "staff" | "captain" | "chef";
@@ -33,7 +37,7 @@ export default function LoginPage() {
 
   return (
     <main
-      className="flex min-h-dvh flex-col items-center justify-center bg-white bg-cover bg-center bg-no-repeat px-4 py-10"
+      className="bg-cashier-surface flex min-h-dvh flex-col items-center justify-center bg-cover bg-center bg-no-repeat px-4 py-10"
       style={{ backgroundImage: `url("${background.src}")` }}
     >
       <header className="flex items-center justify-center gap-2 sm:gap-4 2xl:gap-10">
@@ -52,7 +56,7 @@ export default function LoginPage() {
         className="mt-14 grid grid-cols-2 gap-8 sm:flex sm:gap-10 xl:mt-28 xl:gap-20 2xl:mt-48 2xl:gap-28"
       >
         {ROLES.map((role) => (
-          <button
+          <Button
             key={role.id}
             type="button"
             // Only cashier sign-in is enabled for now
@@ -64,7 +68,7 @@ export default function LoginPage() {
               alt={role.label}
               className="block h-auto w-28 xl:w-32 2xl:w-44"
             />
-          </button>
+          </Button>
         ))}
       </nav>
 

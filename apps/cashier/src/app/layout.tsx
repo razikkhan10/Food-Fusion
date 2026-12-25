@@ -6,8 +6,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { headers } from "next/headers";
 import { getTenantBranding } from "@ff/api-client";
-import { Providers } from "./providers";
-import "./globals.css";
+import { Providers } from "@/components/AppProviders";
+import "@/app/globals.css";
 
 export const metadata = { title: "Food Fusion - Cashier" };
 
@@ -23,10 +23,20 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       } as CSSProperties)
     : undefined;
 
+  const configuredTheme = process.env.CASHIER_THEME;
+  const theme =
+    configuredTheme === "dark" || configuredTheme === "sage" ? configuredTheme : "light";
+
   return (
-    <html lang="en" style={style} suppressHydrationWarning>
-      <body className="bg-brand-bg text-gray-900">
-        <Providers>{children}</Providers>
+    <html
+      lang="en"
+      style={style}
+      data-cashier-theme={theme}
+      data-cashier-font={process.env.CASHIER_FONT || "poppins"}
+      suppressHydrationWarning
+    >
+      <body className="bg-brand-bg text-cashier-text">
+        <Providers defaultTheme={theme}>{children}</Providers>
       </body>
     </html>
   );

@@ -12,19 +12,49 @@ import { jwtVerify } from "jose";
 
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 const APP_ROLE = "cashier";
-const PUBLIC_PATHS = ["/login", "/forbidden", "/suspended"];
+const PUBLIC_PATHS = ["/login", "/login/home-preview", "/forbidden", "/suspended"];
+const LOCAL_UI_ROUTES = new Set([
+  "/",
+  "/home",
+  "/menu",
+  "/tables",
+  "/orders",
+  "/reservations",
+  "/billing",
+  "/pos",
+  "/qr-alerts",
+]);
+
+function isLocalFrontendDemo(req: NextRequest) {
+  const { hostname, pathname } = req.nextUrl;
+  return (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_CASHIER_FRONTEND_ONLY === "true" &&
+    (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") &&
+    (LOCAL_UI_ROUTES.has(pathname) || /^\/billing\/[^/]+$/.test(pathname))
+  );
+}
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
+  if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
 
   const token = req.cookies.get("ff_session")?.value;
-  if (!token) return NextResponse.redirect(new URL("/login", req.url));
+  if (!token) {
+    // Only bypass the missing-cookie check for local, explicitly enabled UI demos.
+    if (isLocalFrontendDemo(req)) {
+      const headers = new Headers(req.headers);
+      headers.delete("x-tenant");
+      return NextResponse.next({ request: { headers } });
+    }
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
 
   try {
     const { payload } = await jwtVerify(token, SECRET);
     if (payload.role !== APP_ROLE) return NextResponse.redirect(new URL("/forbidden", req.url));
-    if (payload.planStatus === "suspended") return NextResponse.redirect(new URL("/suspended", req.url));
+    if (payload.planStatus === "suspended")
+      return NextResponse.redirect(new URL("/suspended", req.url));
 
     // Set the header on the REQUEST so server components can read it with headers().
     const requestHeaders = new Headers(req.headers);
@@ -37,5 +67,7 @@ export async function proxy(req: NextRequest) {
 
 // Skip static files, images, icons, manifest and the service worker.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|sounds|manifest.webmanifest|sw.js).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icons|sounds|manifest.webmanifest|sw.js).*)",
+  ],
 };
