@@ -1,24 +1,28 @@
-// Owns the Dine-in order draft and coordinates menu, notes, invoice and submission.
+// Owns the shared order draft and coordinates menu, notes, invoice and submission.
 import { Button } from "@/components/Button";
-import { Bell, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { Select } from "@/components/Select";
+import { Bell, ChevronRight, Search } from "lucide-react";
 import { useState } from "react";
-import { dineInMenuOffset, floors, menu, tables, total } from "@/utils/orderModel";
+import {
+  dineInMenuOffset,
+  floors,
+  hasOrderDetails,
+  menu,
+  modes,
+  tables,
+  total,
+} from "@/modules/orderModel";
 import { InvoiceDownload } from "@/components/InvoiceDownload";
 import { Modal } from "@/components/Dialog";
 import type { Data, Order, OrderItemDetails, OrderMode } from "@/types/home";
 import { SuccessDialog } from "@/components/SuccessDialog";
 import { DineInMenu } from "@/components/DineInMenu";
-import { OrderCart, Quantity, rupees } from "@/components/OrderCart";
-import { dineInDishes, recommendations } from "@/utils/catalog";
+import { OrderCart, Quantity } from "@/components/OrderCart";
+import { rupees } from "@/utils/format";
+import { dineInDishes, recommendations } from "@/modules/catalog";
 
 const pill =
   "inline-flex min-h-[clamp(40px,3vw,48px)] items-center justify-center rounded-full px-[clamp(14px,1.45vw,26px)] py-2 text-[clamp(13px,.92vw,16px)] font-medium disabled:cursor-not-allowed";
-const orange =
-  pill +
-  " bg-[var(--cashier-primary)] text-white disabled:bg-[#e9e9e9] disabled:text-cashier-muted";
-const outline =
-  pill +
-  " border border-[var(--cashier-primary)] bg-cashier-surface text-[var(--cashier-primary-ink)] disabled:border-stone-300 disabled:text-cashier-muted";
 const input =
   "mt-1.5 min-h-[clamp(40px,3vw,48px)] w-full rounded-[clamp(8px,.52vw,12px)] border border-[#777] bg-cashier-surface px-[clamp(12px,1.1vw,24px)] py-2 text-[clamp(14px,.95vw,17px)] font-medium outline-none placeholder:text-[clamp(12px,.83vw,14px)] placeholder:font-normal placeholder:text-[#777] focus:border-[#bf803e]";
 
@@ -90,7 +94,8 @@ function RecommendationsDialog({
       <Button
         type="button"
         onClick={() => save({ extras, notes: notes.trim() })}
-        className={`${orange} mt-4 w-full`}
+        variant="primary"
+        className={`${pill} mt-4 w-full`}
       >
         Save &amp; Proceed
       </Button>
@@ -98,7 +103,7 @@ function RecommendationsDialog({
   );
 }
 
-export function DineInOrderScreen({
+export function OrderEntry({
   draft,
   data,
   tab,
@@ -136,9 +141,8 @@ export function DineInOrderScreen({
     : [];
   const cartTotal = total(order.items, order.itemDetails);
   const isDineIn = order.mode === "Dine In";
-  const detailsComplete = Boolean(
-    order.guest.trim() && order.phone.trim() && (!isDineIn || order.table),
-  );
+  const isDelivery = order.mode === "Delivery";
+  const detailsComplete = hasOrderDetails(order);
   const canSubmit = detailsSaved && detailsComplete && cartTotal > 0;
   const selectable = tables.filter(
     (table) =>
@@ -169,6 +173,7 @@ export function DineInOrderScreen({
       guest: order.guest.trim(),
       phone: order.phone.trim(),
       email: order.email?.trim(),
+      address: isDelivery ? order.address.trim() : "",
       created: order.created || Date.now(),
     };
     onSave(saved);
@@ -256,24 +261,21 @@ export function DineInOrderScreen({
                 </label>
                 <label className="min-w-0">
                   Order Type
-                  <span className="relative block">
-                    <select
-                      className={`${input} appearance-none pr-9`}
-                      value={order.mode}
-                      onChange={(event) => {
-                        const mode = event.target.value as OrderMode;
-                        editDetails({ mode, table: mode === "Dine In" ? order.table : 0 });
-                        if (mode === "Dine In" && !order.table) setShowFloor(true);
-                      }}
-                    >
-                      <option>Dine In</option>
-                      <option>Take Away</option>
-                    </select>
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="text-cashier-muted pointer-events-none absolute top-[54%] right-4 size-4 -translate-y-1/2"
-                    />
-                  </span>
+                  <Select
+                    className="mt-1.5"
+                    value={order.mode}
+                    onChange={(event) => {
+                      const mode = event.target.value as OrderMode;
+                      editDetails({ mode, table: mode === "Dine In" ? order.table : 0 });
+                      if (mode === "Dine In" && !order.table) setShowFloor(true);
+                    }}
+                  >
+                    {modes.map((mode) => (
+                      <option key={mode} value={mode}>
+                        {mode}
+                      </option>
+                    ))}
+                  </Select>
                 </label>
                 <label className="min-w-0">
                   E-mail (Optional)
@@ -285,13 +287,26 @@ export function DineInOrderScreen({
                     onChange={(event) => editDetails({ email: event.target.value })}
                   />
                 </label>
+                {isDelivery && (
+                  <label className="min-w-0 @min-[400px]:col-span-2">
+                    Delivery Address
+                    <input
+                      className={`${input} placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent`}
+                      placeholder="Customer’s Address here"
+                      required
+                      autoComplete="street-address"
+                      value={order.address}
+                      onChange={(event) => editDetails({ address: event.target.value })}
+                    />
+                  </label>
+                )}
                 {isDineIn && (
                   <div className="flex min-w-0 flex-wrap gap-3 @min-[400px]:col-span-2">
                     {showFloor && (
                       <label className="w-[clamp(132px,11.9vw,184px)] max-w-full">
                         Floor
-                        <select
-                          className={input}
+                        <Select
+                          className="mt-1.5"
                           value={floor}
                           onChange={(event) => {
                             setFloor(Number(event.target.value));
@@ -303,14 +318,14 @@ export function DineInOrderScreen({
                               {name}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       </label>
                     )}
                     <label className="w-[clamp(112px,8.7vw,140px)] max-w-full">
                       Table No
-                      <select
+                      <Select
                         required
-                        className={input}
+                        className="mt-1.5"
                         value={order.table || ""}
                         onChange={(event) => editDetails({ table: Number(event.target.value) })}
                       >
@@ -324,7 +339,7 @@ export function DineInOrderScreen({
                             {id}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </label>
                   </div>
                 )}
@@ -334,14 +349,16 @@ export function DineInOrderScreen({
                   type="button"
                   onClick={() => setDialog("history")}
                   disabled={!order.phone.trim()}
-                  className={`${outline} min-w-[clamp(142px,13vw,220px)]`}
+                  variant="outline"
+                  className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
                 >
                   View Previous Orders
                 </Button>
                 <Button
                   type="submit"
                   disabled={detailsSaved || !detailsComplete}
-                  className={`${orange} min-w-[clamp(82px,7vw,128px)]`}
+                  variant="primary"
+                  className={`${pill} min-w-[clamp(82px,7vw,128px)]`}
                 >
                   {detailsSaved ? "Saved" : "Save"}
                 </Button>
@@ -360,7 +377,8 @@ export function DineInOrderScreen({
               <Button
                 type="button"
                 onClick={() => setTab("menu")}
-                className={`${pill} min-w-[clamp(98px,10vw,168px)] bg-[#6859cd] text-white shadow-md`}
+                variant="accent"
+                className={`${pill} min-w-[clamp(98px,10vw,168px)] shadow-md`}
               >
                 Add Item
               </Button>
@@ -384,7 +402,7 @@ export function DineInOrderScreen({
                   />
                 </label>
                 {searchOpen && query.trim() && (
-                  <div className="[&::-webkit-scrollbar]:hidden[scrollbar-width:none] border-cashier-border bg-cashier-raised absolute z-10 mt-2 max-h-[min(42vh,440px)] w-full overflow-y-auto rounded-[18px] border p-2 shadow-lg [&::-webkit-scrollbar]:hidden">
+                  <div className="border-cashier-border bg-cashier-raised absolute z-10 mt-2 max-h-[min(42vh,440px)] w-full [scrollbar-width:none] overflow-y-auto rounded-[18px] border p-2 shadow-lg [&::-webkit-scrollbar]:hidden">
                     {matchingItems.map(({ name, index }) => {
                       const count = order.items[index] ?? 0;
                       const dish = dineInDishes[index - dineInMenuOffset];
@@ -428,14 +446,16 @@ export function DineInOrderScreen({
               <InvoiceDownload
                 order={order}
                 disabled={!canSubmit}
-                className={`${outline} min-w-[clamp(142px,13vw,220px)]`}
+                variant="outline"
+                className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
               >
                 Generate Invoice
               </InvoiceDownload>
               <Button
                 type="button"
                 disabled={!canSubmit}
-                className={`${orange} min-w-[clamp(142px,13vw,220px)]`}
+                variant="primary"
+                className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
                 onClick={saveOrder}
               >
                 Send To Kitchen

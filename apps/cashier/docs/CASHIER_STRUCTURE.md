@@ -10,7 +10,8 @@ This app runs on port 3004 in the razikkhan10/Food-Fusion monorepo. It reuses th
 | src/components          | All Cashier UI in one flat folder. Home.tsx composes Home, Menu and Tables.                                 |
 | src/hooks               | useHome.ts handles the draft, register, table selection, bookings and browser session storage.              |
 | src/services            | Existing cashier authentication and OTP API contracts.                                                      |
-| src/utils               | Catalog, pricing, table definitions and order calculations.                                                 |
+| src/modules             | Catalog, pricing, table definitions and order-mode rules.                                                   |
+| src/utils               | Generic formatting helpers, such as Indian currency formatting.                                             |
 | src/types               | Shared order, booking and register types.                                                                   |
 | src/images              | Existing home, menu and login artwork.                                                                      |
 | src/fonts               | Local font files and their licenses.                                                                        |
@@ -28,17 +29,25 @@ This app runs on port 3004 in the razikkhan10/Food-Fusion monorepo. It reuses th
 | /tables                            | Home renders TablesBoard with table statuses, search and table actions.                                                                        |
 | /pos                               | Legacy POS URL redirects to /home.                                                                                                             |
 | /orders, /reservations, /qr-alerts | Existing workspace feature screens. The Home panel and dialogs handle local demo orders and reservations.                                      |
-| /billing/[orderId]                 | Existing BillScreen. Demo invoice downloads are available from Dine-in and saved order details.                                                |
+| /billing/[orderId]                 | Existing BillScreen. Demo invoice downloads are available from Generate Order and saved order details.                                         |
 | /forbidden, /suspended             | Existing role and subscription destinations.                                                                                                   |
 
-Select Take Away from Home, or change Order Type to Take Away on Generate Order. A takeaway order requires guest and contact details and at least one item. It uses no table. DineInOrderScreen owns the order draft while the cashier switches between details and menu. OrderCart shares quantity controls across both views. InvoiceDownload passes order items to the shared 80 mm PDF renderer. Kitchen dispatch and payment remain demo actions.
+### Generate Order
+
+1. From Home, select **Delivery**, then **Create New Order**. From the Tables order panel, choose **Create New Order** and then **Delivery** from **Order Type**.
+2. Enter customer name, contact number and delivery address. Email is optional. Select **Save** to confirm the details.
+3. Use **Search for items** or **Add Item** to open the menu. Adjust quantities and save notes or add-ons. Use **Review Cart** to return to the form.
+4. Select **Generate Invoice** for the PDF or **Send To Kitchen** to save and confirm the local demo order. **Go To Orders** opens the saved order in the Home order panel.
+
+`OrderEntry.tsx` keeps the draft when switching between the form and menu. Dine In requires a table, Take Away requires customer and contact details, and Delivery also requires an address. The menu cart and saved order details show the delivery address. `OrderCart.tsx` and `InvoiceDownload.tsx` serve all three order types. Kitchen dispatch and payments remain demo actions.
 
 ## Shared components
 
 - Button accepts a variant, native button props and a className for local layout overrides. The primary color, radius, height and padding are defined in globals.css.
 - Card accepts section or article semantics and normal HTML props.
 - Dialog shares focus and Escape behavior. Modal adds a standard title bar and close button.
-- cashier-field is the common CSS utility for text fields, search and selects.
+- Select renders Order Type, Floor, Table No, booking assignment and Theme with the same arrow, typography and tokens. Browsers with custom select support also use the themed option list.
+- cashier-field is the common CSS utility for plain inputs. The sidebar and order panel use global type scales that stay stable when panels are toggled.
 
 ## Authentication
 
@@ -68,6 +77,5 @@ Run the app or build once before a cold type check so Next.js generates its type
 ## Installing this update
 
 Extract the release ZIP from the Food-Fusion repository root. It contains
-apps/cashier and the shared receipt PDF renderer, which now omits table details
-for Take Away orders. Back up your old cashier folder outside apps and restore
-your own .env.local after extraction.
+`apps/cashier` and uses the existing monorepo workspace packages. Keep your
+local environment file outside version control.

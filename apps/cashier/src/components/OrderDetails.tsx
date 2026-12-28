@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button";
 import { InvoiceDownload } from "@/components/InvoiceDownload";
 import type { Order } from "@/types/home";
-import { label, menu, itemPrice, total } from "@/utils/orderModel";
+import { label, menu, itemPrice, total } from "@/modules/orderModel";
 export function OrderDetails({ order, onOpen }: { order: Order; onOpen?: () => void }) {
   return (
     <div className="space-y-2 text-xs leading-5">

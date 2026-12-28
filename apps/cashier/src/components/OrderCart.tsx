@@ -1,10 +1,10 @@
 // Reuses quantity controls and renders the order draft or compact cart.
 import { Button } from "@/components/Button";
 import { Minus, Plus, Pencil } from "lucide-react";
-import { itemPrice, menu, total } from "@/utils/orderModel";
+import { itemPrice, menu, total } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 
-export const rupees = (value: number) => "₹ " + value.toLocaleString("en-IN");
+import { rupees } from "@/utils/format";
 
 export function Quantity({
   index,

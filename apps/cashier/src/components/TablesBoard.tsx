@@ -3,7 +3,7 @@
 import { Button } from "@/components/Button";
 import Image from "next/image";
 import { CalendarClock, Check, ChevronLeft, Menu, ReceiptText, Search } from "lucide-react";
-import { tables } from "@/utils/orderModel";
+import { tables } from "@/modules/orderModel";
 import { HomeIcon } from "@/components/HomeIcon";
 import tableArtwork from "@/images/home/table.png";
 import type { HomeController } from "@/hooks/useHome";

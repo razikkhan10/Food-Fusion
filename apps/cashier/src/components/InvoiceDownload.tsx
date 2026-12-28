@@ -2,21 +2,23 @@
 
 // Formats order data for the shared receipt PDF generator.
 
-import { Button } from "@/components/Button";
+import { Button, type ButtonProps } from "@/components/Button";
 
 import { useState, type ReactNode } from "react";
-import { itemPrice, menu } from "@/utils/orderModel";
+import { itemPrice, menu } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 
 export function InvoiceDownload({
   order,
   children,
   className,
+  variant = "outline",
   disabled = false,
 }: {
   order: Order;
   children: ReactNode;
   className?: string;
+  variant?: ButtonProps["variant"];
   disabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export function InvoiceDownload({
         orderNumber: order.id,
         date: new Date(order.created || Date.now()),
         customer: order.guest.trim(),
-        table: order.table,
+        table: order.mode === "Dine In" ? order.table : 0,
         service: order.mode,
         paymentStatus: order.created ? "Payment pending" : "Draft order | Payment pending",
         items,
@@ -57,7 +59,13 @@ export function InvoiceDownload({
 
   return (
     <>
-      <Button type="button" disabled={disabled || busy} className={className} onClick={download}>
+      <Button
+        variant={variant}
+        type="button"
+        disabled={disabled || busy}
+        className={className}
+        onClick={download}
+      >
         {busy ? "Generating PDF…" : children}
       </Button>
       {error && (

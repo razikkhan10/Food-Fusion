@@ -1,6 +1,6 @@
 // Lets the cashier switch order modes or floors.
 import { Button } from "@/components/Button";
-import { floors, modes } from "@/utils/orderModel";
+import { floors, modes } from "@/modules/orderModel";
 type Props = {
   board: boolean;
   active: string | undefined;

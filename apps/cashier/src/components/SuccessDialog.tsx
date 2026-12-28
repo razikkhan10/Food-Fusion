@@ -41,14 +41,16 @@ export function SuccessDialog({
         <Button
           type="button"
           onClick={onOrders}
-          className="min-h-[clamp(40px,3vw,48px)] rounded-full bg-[var(--cashier-primary)] px-4 text-white"
+          variant="primary"
+          className="min-h-[clamp(40px,3vw,48px)]"
         >
           Go To Orders
         </Button>
         <Button
           type="button"
           onClick={onHome}
-          className="bg-cashier-surface min-h-[clamp(40px,3vw,48px)] rounded-full border border-[var(--cashier-primary)] px-4 text-[var(--cashier-primary-ink)]"
+          variant="outline"
+          className="min-h-[clamp(40px,3vw,48px)]"
         >
           Go To Homepage
         </Button>

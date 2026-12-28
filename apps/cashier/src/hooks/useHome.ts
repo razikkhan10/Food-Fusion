@@ -2,7 +2,7 @@
 
 // Owns shared local register actions and preserves the browser session storage key.
 import { useState, useSyncExternalStore } from "react";
-import { initial, tables, modes, label, newOrder } from "@/utils/orderModel";
+import { initial, tables, modes, label, newOrder } from "@/modules/orderModel";
 import type { Booking, Order, Data } from "@/types/home";
 const key = "food-fusion:cashier:home-demo:v1";
 

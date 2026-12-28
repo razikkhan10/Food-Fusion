@@ -3,7 +3,7 @@
 import { Button } from "@/components/Button";
 import { Menu } from "lucide-react";
 import { HomeIcon } from "@/components/HomeIcon";
-import { floors } from "@/utils/orderModel";
+import { floors } from "@/modules/orderModel";
 import { HomeTabs } from "@/components/HomeTabs";
 const circle =
   "grid place-items-center rounded-full size-[3.142857em] bg-cashier-warm hover:bg-cashier-warm shrink-0";

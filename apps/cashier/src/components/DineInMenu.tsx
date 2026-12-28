@@ -6,10 +6,11 @@ import { InvoiceDownload } from "@/components/InvoiceDownload";
 import Image from "next/image";
 import { Bell, ChevronLeft, ChevronRight, CircleAlert, Coins, Percent, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { dineInMenuOffset, menu, modes, total } from "@/utils/orderModel";
+import { dineInMenuOffset, menu, modes, total } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
-import { baseMenuArtwork, categories, dineInDishes } from "@/utils/catalog";
-import { OrderCart, Quantity, rupees } from "@/components/OrderCart";
+import { baseMenuArtwork, categories, dineInDishes } from "@/modules/catalog";
+import { rupees } from "@/utils/format";
+import { OrderCart, Quantity } from "@/components/OrderCart";
 
 const filters = ["All", "Veg", "Non Veg", "Chef’s Special"];
 
@@ -374,6 +375,12 @@ export function DineInMenu({
                 Pending
               </span>
             </div>
+            {order.mode === "Delivery" && (
+              <dl className="border-cashier-border mb-2 grid gap-1 border-b pb-2 text-sm break-words">
+                <dt className="text-cashier-muted">Delivery Address</dt>
+                <dd>{order.address.trim() || "Add an address in Generate Order"}</dd>
+              </dl>
+            )}
             <OrderCart {...{ order, change, editItem }} compact summary={false} />
             <div className="bg-cashier-raised flex items-center justify-between gap-2 rounded-md px-2 py-2 text-[clamp(11px,.74vw,13px)]">
               <span className="flex items-center gap-1.5">
@@ -409,7 +416,8 @@ export function DineInMenu({
               <Button
                 type="button"
                 onClick={onSchedule}
-                className="min-h-[clamp(38px,2.9vw,46px)] rounded-full bg-[var(--cashier-primary)] px-4 text-white"
+                variant="primary"
+                className="min-h-[clamp(38px,2.9vw,46px)]"
               >
                 Schedule Order
               </Button>
@@ -423,7 +431,8 @@ export function DineInMenu({
               <InvoiceDownload
                 order={order}
                 disabled={!canInvoice}
-                className="border-cashier-border disabled:text-cashier-muted min-h-[clamp(38px,2.9vw,46px)] rounded-full border px-4"
+                variant="outline"
+                className="min-h-[clamp(38px,2.9vw,46px)]"
               >
                 Generate Invoice
               </InvoiceDownload>

@@ -1,5 +1,5 @@
 // Defines order defaults, table groups, item pricing and totals.
-import { dineInDishes } from "@/utils/catalog";
+import { dineInDishes } from "@/modules/catalog";
 import type { Order, Data, OrderMode } from "@/types/home";
 export const modes = ["Dine In", "Take Away", "Delivery"] as const satisfies readonly OrderMode[];
 export const floors = ["Ground Floor", "First Floor", "Second Floor"];
@@ -52,3 +52,13 @@ export const itemPrice = (index: number, details?: Order["itemDetails"]) =>
 
 export const total = (items: number[], details?: Order["itemDetails"]) =>
   menu.reduce((sum, _, i) => sum + itemPrice(i, details) * (items[i] ?? 0), 0);
+
+// Each order mode shares customer details and adds its own fulfilment requirement.
+export function hasOrderDetails(order: Order) {
+  return Boolean(
+    order.guest.trim() &&
+    order.phone.trim() &&
+    (order.mode !== "Dine In" || order.table) &&
+    (order.mode !== "Delivery" || order.address.trim()),
+  );
+}

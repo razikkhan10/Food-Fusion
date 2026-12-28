@@ -1,13 +1,13 @@
 "use client";
 
-// Coordinates dashboard navigation, selected tables, panes and Dine-in state.
+// Coordinates dashboard navigation, selected tables, panes and order entry.
 
 import { Button } from "@/components/Button";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { TablesBoard } from "@/components/TablesBoard";
-import { DineInOrderScreen } from "@/components/DineInOrderScreen";
-import { newOrder } from "@/utils/orderModel";
+import { OrderEntry } from "@/components/OrderEntry";
+import { newOrder } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 import { useHome } from "@/hooks/useHome";
 import { HomeHeader } from "@/components/HomeHeader";
@@ -34,11 +34,7 @@ export function Home({
   const [hideDinePanel, setHideDinePanel] = useState(false);
   const [menuCartOpen, setMenuCartOpen] = useState(true);
   const orderDraft =
-    controller.draft && controller.draft.mode !== "Delivery"
-      ? controller.draft
-      : menuPage
-        ? newOrder(controller.data.next, 0, "Dine In")
-        : undefined;
+    controller.draft ?? (menuPage ? newOrder(controller.data.next, 0, "Dine In") : undefined);
   const dineMenu = Boolean(orderDraft && dineTab === "menu");
   const autoDinePanel = Boolean(orderDraft && !dineMenu && !hideDinePanel);
 
@@ -89,7 +85,7 @@ export function Home({
       data-compact={!orderDraft}
       data-dine={Boolean(orderDraft)}
       data-dine-menu={dineMenu}
-      data-home={!orderDraft && !tablesPage && !board && !panel}
+      data-home={!orderDraft && !tablesPage && !board}
       data-chat={helper && !panel}
       className="cashier-ui cashier-pattern group/screen bg-cashier-surface text-cashier-text fixed inset-0 z-40 flex h-dvh overflow-hidden text-[13px] [--chat-inset:max(4.6875vw,6.25em)] [--chat-width:clamp(318px,calc(25vw_-_48px),492px)] data-[dine=true]:text-[clamp(13px,.8vw,16px)] md:text-[14px] min-[90rem]:text-[clamp(14px,min(.97222vw,1.6vh),21px)] min-[90rem]:data-[compact=true]:text-[clamp(13px,.78vw,16px)]! [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-orange-500 min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type]:w-[clamp(248px,16.4vw,310px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:top-[29%]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:w-[192px]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:gap-[clamp(8px,calc((67.5dvh_-_8*clamp(40px,4.8dvh,54px))_/_8),25px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button]:h-[clamp(40px,4.8dvh,54px)] min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button>svg]:size-[clamp(40px,4.8dvh,54px)] [&[data-tables=true]_nav>button[aria-current=page]]:rounded-[48px] [&[data-tables=true]_nav>button[aria-current=page]]:bg-[var(--cashier-primary)]"
       style={
@@ -134,7 +130,7 @@ export function Home({
       />
       <main className="flex min-w-0 flex-1 flex-col px-4 pt-[3vh] group-data-[dine=true]/screen:px-[clamp(12px,1.55vw,30px)]! group-data-[dine=true]/screen:pt-[clamp(16px,3vh,38px)]! md:px-[1.714em] min-[72rem]:pt-[3.7vh] min-[87.5rem]:pt-[5.99vh] min-[87.5rem]:pr-[2.28571em] min-[87.5rem]:pl-[2.21429em] min-[87.5rem]:group-data-[home=true]/screen:px-[1.714em] min-[87.5rem]:group-data-[home=true]/screen:pt-[3.55vh] min-[105rem]:group-data-[tables=true]/screen:px-7! min-[105rem]:group-data-[tables=true]/screen:pt-[3vh]!">
         {orderDraft ? (
-          <DineInOrderScreen
+          <OrderEntry
             key={orderDraft.id}
             draft={orderDraft}
             data={data}
@@ -152,7 +148,7 @@ export function Home({
             }}
             onOrders={(order) => {
               closeOrder();
-              if (menuPage) router.push(`/home?order=${order.id}`);
+              if (menuPage || tablesPage) router.push(`/home?order=${order.id}`);
               else {
                 controller.home(order.mode);
                 controller.view(order);
@@ -253,8 +249,8 @@ export function Home({
                       if (menuPage) router.push("/tables");
                       else controller.book(true);
                     }
-                  : tablesPage
-                    ? () => controller.popup("Choose a table")
+                  : tablesPage || board
+                    ? () => controller.create(0, "Dine In")
                     : start
               }
               review={inspect}
@@ -267,7 +263,7 @@ export function Home({
         )}
       </aside>
       <AIHelper data={data} open={helper} onOpenChange={chat} />
-      <HomeDialogs {...controller} draft={orderDraft ? undefined : controller.draft} />
+      <HomeDialogs {...controller} />
     </div>
   );
 }

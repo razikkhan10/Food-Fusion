@@ -1,8 +1,9 @@
 // Composes register-specific dialogs from the shared modal shell.
 import { useTheme } from "next-themes";
 import { Button } from "@/components/Button";
-import { OrderForm, BookingForm } from "@/components/HomeForms";
-import { initial, label, modes, tables } from "@/utils/orderModel";
+import { Select } from "@/components/Select";
+import { BookingForm } from "@/components/HomeForms";
+import { initial, label, modes, tables } from "@/modules/orderModel";
 import { Modal } from "@/components/Dialog";
 import { OrderDetails } from "@/components/OrderDetails";
 import type { HomeController } from "@/hooks/useHome";
@@ -11,7 +12,6 @@ type Props = Pick<
   | "data"
   | "mini"
   | "collapse"
-  | "draft"
   | "edit"
   | "review"
   | "inspect"
@@ -32,7 +32,6 @@ export function HomeDialogs({
   data,
   mini,
   collapse,
-  draft,
   edit,
   review,
   inspect,
@@ -52,24 +51,6 @@ export function HomeDialogs({
   const { theme, setTheme } = useTheme();
   return (
     <>
-      {draft && (
-        <OrderForm
-          order={draft}
-          close={() => edit(undefined)}
-          save={(o) => {
-            save({
-              ...data,
-              orders: [
-                ...data.orders.filter((x) => x.id !== o.id),
-                { ...o, created: o.created || Date.now() },
-              ],
-              next: Math.max(data.next, o.id + 1),
-            });
-            edit(undefined);
-            home(o.mode);
-          }}
-        />
-      )}
       {review && (
         <Modal title="Order Details" close={() => inspect(undefined)}>
           <OrderDetails order={review} />
@@ -169,17 +150,7 @@ export function HomeDialogs({
                   onClick={() => {
                     home(m);
                     if (m === "Dine In") book();
-                    else
-                      edit({
-                        mode: m,
-                        table: 0,
-                        guest: "",
-                        phone: "",
-                        address: "",
-                        items: [],
-                        created: 0,
-                        id: data.next,
-                      });
+                    else create(0, m);
                   }}
                 >
                   {m}
@@ -215,16 +186,15 @@ export function HomeDialogs({
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <label htmlFor="cashier-theme">Theme</label>
-                <select
+                <Select
                   id="cashier-theme"
-                  className="cashier-field"
                   value={theme || "light"}
                   onChange={(event) => setTheme(event.target.value)}
                 >
                   <option value="light">Light</option>
                   <option value="dark">Dark</option>
                   <option value="sage">Sage</option>
-                </select>
+                </Select>
               </div>
               <Button
                 variant="primary"

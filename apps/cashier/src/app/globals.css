@@ -54,6 +54,14 @@
 :root {
   --cashier-poppins: "Cashier Poppins";
   --ff-home-brand: "Cashier Montserrat Alternates", var(--cashier-poppins), sans-serif;
+  --cashier-font-family: var(--cashier-poppins), sans-serif;
+  --cashier-sidebar-size: clamp(13px, 0.78vw, 16px);
+  --cashier-panel-size: clamp(13px, 0.88vw, 17px);
+  --cashier-select-height: clamp(40px, 3vw, 48px);
+  --cashier-select-radius: 10px;
+  --cashier-select-border: #777;
+  --cashier-accent: #6859cd;
+  --cashier-accent-hover: #5648b5;
   --cashier-primary: #d79555;
   --cashier-primary-ink: #a56328;
   --cashier-primary-hover: #be7736;
@@ -117,29 +125,61 @@
   border-color: var(--cashier-border);
 }
 
+body,
 .cashier-ui {
-  font-family: var(--cashier-poppins), sans-serif;
+  font-family: var(--cashier-font-family);
 }
 
-:root[data-cashier-font="system"] :is(body, .cashier-ui) {
-  font-family: system-ui, sans-serif;
+:root[data-cashier-font="system"] {
+  --cashier-font-family: system-ui, sans-serif;
 }
 
-:root[data-cashier-font="montserrat"] :is(body, .cashier-ui) {
-  font-family: var(--ff-home-brand);
+:root[data-cashier-font="montserrat"] {
+  --cashier-font-family: var(--ff-home-brand);
+}
+
+.cashier-sidebar-type {
+  font-size: var(--cashier-sidebar-size);
+}
+
+.cashier-panel-type {
+  font-size: var(--cashier-panel-size);
 }
 
 @layer components {
-  .cashier-primary-button {
-    @apply inline-flex items-center justify-center gap-2 font-medium text-white transition disabled:opacity-50;
-    height: var(--cashier-button-height);
+  .cashier-button {
+    @apply inline-flex items-center justify-center gap-2 font-medium transition disabled:opacity-50;
+    min-height: var(--cashier-button-height);
     border-radius: var(--cashier-button-radius);
     padding-inline: var(--cashier-button-padding);
+  }
+
+  .cashier-primary-button {
     background-color: var(--cashier-primary);
+    color: white;
   }
 
   .cashier-primary-button:hover:not(:disabled) {
     background-color: var(--cashier-primary-hover);
+  }
+
+  .cashier-outline-button {
+    border: 1px solid var(--cashier-primary);
+    background-color: var(--cashier-surface);
+    color: var(--cashier-primary-ink);
+  }
+
+  .cashier-outline-button:hover:not(:disabled) {
+    background-color: var(--cashier-warm);
+  }
+
+  .cashier-accent-button {
+    background-color: var(--cashier-accent);
+    color: white;
+  }
+
+  .cashier-accent-button:hover:not(:disabled) {
+    background-color: var(--cashier-accent-hover);
   }
 
   .cashier-card {
@@ -147,10 +187,95 @@
   }
 }
 
-/* A single input style for forms, filters and selects. */
+/* Shared input styling for forms and filters. */
 @utility cashier-field {
   @apply border-cashier-border bg-cashier-surface block w-full rounded-xl border px-3 py-2;
   &:focus {
     outline-color: var(--cashier-primary);
+  }
+}
+
+/* Native form controls with a common Cashier trigger and themed picker. */
+.cashier-select-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.cashier-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: var(--cashier-select-height);
+  padding: 0.5rem 2.25rem 0.5rem 0.9rem;
+  border: 1px solid var(--cashier-select-border);
+  border-radius: var(--cashier-select-radius);
+  background: var(--cashier-surface);
+  color: var(--cashier-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cashier-select:focus-visible {
+  outline: 2px solid var(--cashier-primary);
+  outline-offset: 2px;
+}
+
+.cashier-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cashier-select-chevron {
+  position: absolute;
+  inset-inline-end: 0.85rem;
+  inset-block-start: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--cashier-muted);
+  pointer-events: none;
+}
+
+@supports (appearance: base-select) {
+  .cashier-select,
+  .cashier-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .cashier-select::picker-icon {
+    display: none;
+  }
+
+  .cashier-select::picker(select) {
+    margin-block: 0.25rem;
+    max-block-size: min(19rem, 45dvh);
+    padding: 0.375rem;
+    border: 1px solid var(--cashier-border);
+    border-radius: var(--cashier-select-radius);
+    background: var(--cashier-surface);
+    color: var(--cashier-text);
+    font-family: var(--cashier-font-family);
+    box-shadow: 0 5px 16px rgb(0 0 0 / 14%);
+  }
+
+  .cashier-select option {
+    min-height: 2.35rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.35rem;
+    color: var(--cashier-muted);
+    white-space: normal;
+  }
+
+  .cashier-select option::checkmark {
+    display: none;
+  }
+
+  .cashier-select option:checked,
+  .cashier-select option:hover,
+  .cashier-select option:focus-visible {
+    background: var(--cashier-warm);
+    color: var(--cashier-text);
   }
 }

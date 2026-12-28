@@ -36,7 +36,7 @@ export function HomeSidebar({
   return (
     <aside
       className={
-        "bg-cashier-surface relative h-full shrink-0 [scrollbar-width:none] overflow-y-auto rounded-r-[2.14em] shadow-[4px_1px_14px_#0002] md:w-[5.86em] [&::-webkit-scrollbar]:hidden " +
+        "cashier-sidebar-type bg-cashier-surface relative h-full shrink-0 [scrollbar-width:none] overflow-y-auto rounded-r-[2.14em] shadow-[4px_1px_14px_#0002] md:w-[5.86em] [&::-webkit-scrollbar]:hidden " +
         (mobile
           ? "md:max-[72rem]:absolute md:max-[72rem]:w-[19.714em]!"
           : mini
@@ -112,8 +112,7 @@ export function HomeSidebar({
               aria-current={active ? "page" : undefined}
               onClick={() => navigate(name)}
               className={
-                "flex items-center gap-[1.68em] rounded-full " +
-                (board ? "font-medium" : "font-bold").concat(" ") +
+                "flex items-center gap-[1.68em] rounded-full font-medium " +
                 (active
                   ? "bg-[var(--cashier-primary)] text-white"
                   : "text-cashier-muted hover:bg-cashier-warm")

@@ -2,7 +2,7 @@
 import { Button } from "@/components/Button";
 import { useState } from "react";
 import { Plus, Search, CalendarClock, ChevronDown, X } from "lucide-react";
-import { label, tables } from "@/utils/orderModel";
+import { label, tables } from "@/modules/orderModel";
 import type { Data, Order, Booking } from "@/types/home";
 import { ReservationCard } from "@/components/ReservationCard";
 import { OrderDetails } from "@/components/OrderDetails";
@@ -31,12 +31,8 @@ export function OrderPanel({
     (label(o) + " " + o.guest + " #" + o.id).toLowerCase().includes(q.toLowerCase().trim()),
   );
   return (
-    <div className="h-full [scrollbar-width:none] overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em] text-[clamp(13px,.88vw,17px)] group-data-[dine=true]/screen:text-[clamp(13px,.85vw,16px)]">
-      <Button
-        onClick={start}
-        variant="primary"
-        className="h-[3em]! w-full gap-[.9em] bg-[var(--cashier-primary)]! group-data-[dine=true]/screen:text-[clamp(13px,.9vw,16px)]"
-      >
+    <div className="cashier-panel-type h-full [scrollbar-width:none] overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em]">
+      <Button onClick={start} variant="primary" className="h-[3em]! w-full gap-[.9em]">
         <Plus size={18} />
         Create New Order
       </Button>

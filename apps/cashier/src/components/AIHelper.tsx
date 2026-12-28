@@ -5,7 +5,7 @@
 import { Button } from "@/components/Button";
 import { useEffect, useRef, useState } from "react";
 import { SendHorizontal } from "lucide-react";
-import { label, menu, tables } from "@/utils/orderModel";
+import { label, menu, tables } from "@/modules/orderModel";
 import type { Data } from "@/types/home";
 import { Art } from "@/components/Art";
 import avatar from "@/images/home/cashier.png";
