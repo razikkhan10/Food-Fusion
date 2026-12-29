@@ -1,14 +1,19 @@
-// Composes register-specific dialogs from the shared modal shell.
+// Home dialogs and the form for scheduling a booking.
 import { useTheme } from "next-themes";
-import { Button } from "@/components/Button";
-import { Select } from "@/components/Select";
-import { BookingForm } from "@/components/HomeForms";
-import { initial, label, modes, tables } from "@/modules/orderModel";
-import { Modal } from "@/components/Dialog";
-import { OrderDetails } from "@/components/OrderDetails";
+import { Button, Select, Input } from "@/components/ui/Controls";
+import { TableCard } from "@/components/features/Tables";
+import { initial, label, modes, isUpcomingBooking, tables } from "@/modules/orderModel";
+import { Modal } from "@/components/ui/Surfaces";
+import { OrderDetails } from "@/components/features/OrderCards";
 import type { HomeController } from "@/hooks/useHome";
+import { useState } from "react";
+import type { Booking } from "@/types/home";
+
+// Composes register-specific dialogs from the shared modal shell.
+
 type Props = Pick<
   HomeController,
+  | "tableCards"
   | "data"
   | "mini"
   | "collapse"
@@ -29,6 +34,7 @@ type Props = Pick<
   | "view"
 >;
 export function HomeDialogs({
+  tableCards,
   data,
   mini,
   collapse,
@@ -125,20 +131,23 @@ export function HomeDialogs({
             </>
           )}
           {dialog === "Choose a table" && (
-            <div className="grid grid-cols-3 gap-2">
-              {tables.map((t) => (
-                <Button
-                  key={t.id}
-                  className="bg-cashier-warm rounded-xl py-3 disabled:opacity-40"
-                  disabled={data.orders.some((o) => o.table === t.id)}
-                  onClick={() => {
-                    reset();
-                    create(t.id);
-                  }}
-                >
-                  Table {t.id}
-                </Button>
-              ))}
+            <div className="cashier-table-grid cashier-table-grid-compact">
+              {tableCards
+                .filter((table) => table.status === "Available")
+                .map((table) => (
+                  <TableCard
+                    key={table.id}
+                    id={table.id}
+                    status={table.status}
+                    onClick={() => {
+                      reset();
+                      create(table.id);
+                    }}
+                  />
+                ))}
+              {tableCards.every((table) => table.status !== "Available") && (
+                <p>No tables available.</p>
+              )}
             </div>
           )}
           {dialog === "Menu" && (
@@ -228,5 +237,105 @@ export function HomeDialogs({
         </Modal>
       )}
     </>
+  );
+}
+
+// Collects booking details with the shared form controls.
+
+function BookingForm({
+  booking,
+  save,
+  close,
+}: {
+  booking: Booking;
+  save: (b: Booking) => void;
+  close: () => void;
+}) {
+  const [dateError, setDateError] = useState("");
+
+  return (
+    <Modal title={booking.id ? "Edit booking" : "Schedule New Order"} close={close}>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const when = String(f.get("when"));
+          if (!isUpcomingBooking(when, new Date())) {
+            setDateError("Choose a future date and time to schedule this booking.");
+            return;
+          }
+          save({
+            id: booking.id || Date.now(),
+            guest: String(f.get("guest")).trim(),
+            phone: String(f.get("phone")),
+            when,
+            people: Number(f.get("people")),
+            table: Number(f.get("table")) || undefined,
+          });
+        }}
+      >
+        <Input
+          label="Guest name"
+          wrapperClassName="block"
+          required
+          pattern=".*\S.*"
+          maxLength={48}
+          defaultValue={booking.guest}
+          name="guest"
+        />
+        <Input
+          label="Phone"
+          wrapperClassName="block"
+          type="tel"
+          pattern="[+]?[0-9 ]{7,18}"
+          defaultValue={booking.phone}
+          name="phone"
+        />
+        <Input
+          label="Date & time"
+          wrapperClassName="block"
+          type="datetime-local"
+          name="when"
+          defaultValue={booking.when}
+          error={dateError}
+          onChange={() => setDateError("")}
+          required
+        />
+        <Input
+          label="Guests"
+          wrapperClassName="block"
+          type="number"
+          min={1}
+          max={12}
+          defaultValue={booking.people}
+          name="people"
+          required
+        />
+        <label className="block">
+          Assigned table (optional)
+          <Select
+            name="table"
+            defaultValue={booking.table ?? ""}
+            aria-describedby="booking-table-hint"
+          >
+            <option value="">No table assigned</option>
+            {[...tables]
+              .sort((a, b) => a.id - b.id)
+              .map((table) => (
+                <option key={table.id} value={table.id}>
+                  Table {table.id} · {table.seats} seats
+                </option>
+              ))}
+          </Select>
+        </label>
+        <p id="booking-table-hint" className="text-cashier-muted text-xs">
+          Select a table to show it as Reserved. A table with an open order shows as Active.
+        </p>
+        <Button variant="primary" className="w-full">
+          Save booking
+        </Button>
+      </form>
+    </Modal>
   );
 }

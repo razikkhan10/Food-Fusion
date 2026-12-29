@@ -2,16 +2,16 @@
 
 // Manages the original dev-only cashier code and login feedback.
 
-import { Dialog } from "@/components/Dialog";
-import { Button } from "@/components/Button";
+import { Dialog } from "@/components/ui/Surfaces";
+import { Button, Input } from "@/components/ui/Controls";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import cashierImg from "@/images/auth/cashier-popup.svg";
-import arrow1 from "@/images/auth/submit-arrow-start.svg";
-import arrow2 from "@/images/auth/submit-arrow-end.svg";
-import close from "@/images/auth/close.svg";
+import cashierImg from "@/assets/images/auth/cashier-popup.svg";
+import arrow1 from "@/assets/icons/submit-arrow-start.svg";
+import arrow2 from "@/assets/icons/submit-arrow-end.svg";
+import close from "@/assets/icons/close.svg";
 
 const ROLE_IMAGES = {
   cashier: cashierImg,
@@ -96,7 +96,8 @@ export default function LoginForm({ roleId, roleLabel, onClose }: LoginFormProps
         </label>
 
         <div className="relative mt-3">
-          <input
+          <Input
+            variant="bare"
             ref={inputRef}
             id="staff-code"
             type="text"

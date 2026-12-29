@@ -2,7 +2,15 @@
 
 // Owns shared local register actions and preserves the browser session storage key.
 import { useState, useSyncExternalStore } from "react";
-import { initial, tables, modes, label, newOrder } from "@/modules/orderModel";
+import {
+  initial,
+  getTableCards,
+  matchesTable,
+  modes,
+  label,
+  newOrder,
+  type TableView,
+} from "@/modules/orderModel";
 import type { Booking, Order, Data } from "@/types/home";
 const key = "food-fusion:cashier:home-demo:v1";
 
@@ -128,14 +136,18 @@ export function useHome(selectedOrderId?: number) {
       o.mode === mode &&
       (label(o) + " " + o.guest + " " + o.id).toLowerCase().includes(q.toLowerCase()),
   );
-  const visible = tables.filter((t) => {
-    const o = data.orders.find((x) => x.table === t.id);
-    return (
-      t.floor === floor &&
-      (!available || !o) &&
-      ("table " + t.id + " " + (o?.guest ?? "available")).toLowerCase().includes(q.toLowerCase())
-    );
-  });
+  const tableCards = getTableCards(data, new Date());
+  const visible = tableCards.filter(
+    (table) =>
+      table.floor === floor &&
+      (!available || table.status === "Available") &&
+      matchesTable(table, q),
+  );
+  function openTable(table: TableView) {
+    if (table.order) view(table.order);
+    else if (table.reservation) schedule(table.reservation);
+    else create(table.id);
+  }
   const selectedOrder = data.orders.find((o) => o.id === selected);
   function selectTab(index: number) {
     search("");
@@ -188,7 +200,9 @@ export function useHome(selectedOrderId?: number) {
     view,
     navigate,
     filtered,
+    tableCards,
     visible,
+    openTable,
     selectedOrder,
     selectTab,
     filterPanel,

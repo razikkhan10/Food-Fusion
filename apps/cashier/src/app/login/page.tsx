@@ -2,22 +2,22 @@
 
 // Cashier sign-in.
 
-import { Button } from "@/components/Button";
+import { Button } from "@/components/ui/Controls";
 
 import type { StaticImageData } from "next/image";
 import { useState } from "react";
-import LoginForm from "@/components/LoginForm";
+import LoginForm from "@/components/features/LoginForm";
 
 // Common
-import background from "@/images/auth/login-background.svg";
-import brandName from "@/images/auth/food-fusion-wordmark.svg";
-import logo from "@/images/auth/food-fusion-logo.svg";
+import background from "@/assets/images/auth/login-background.svg";
+import brandName from "@/assets/images/auth/food-fusion-wordmark.svg";
+import logo from "@/assets/images/auth/food-fusion-logo.svg";
 
 // Role card images
-import captain from "@/images/auth/captain-role.svg";
-import cashier from "@/images/auth/cashier-role.svg";
-import chef from "@/images/auth/chef-role.svg";
-import staff from "@/images/auth/staff-role.svg";
+import captain from "@/assets/images/auth/captain-role.svg";
+import cashier from "@/assets/images/auth/cashier-role.svg";
+import chef from "@/assets/images/auth/chef-role.svg";
+import staff from "@/assets/images/auth/staff-role.svg";
 
 interface Role {
   id: "cashier" | "staff" | "captain" | "chef";

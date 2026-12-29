@@ -1,8 +1,23 @@
 "use client";
 
+// Shared cards, artwork and dialogs for Cashier.
+import { cn } from "@ff/ui";
+import { type ComponentPropsWithoutRef, useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { Button } from "@/components/Button";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Button } from "@/components/ui/Controls";
+import type { StaticImageData } from "next/image";
+
+// Provides the shared surface for cards and sections.
+
+export function Card({
+  as: Tag = "section",
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"section"> & { as?: "section" | "article" }) {
+  return <Tag {...props} className={cn("cashier-card", className)} />;
+}
+
+// Shares modal focus, Escape handling and the standard title bar.
 
 type DialogProps = {
   title?: string;
@@ -66,5 +81,29 @@ export function Modal({ title, close, children, className = defaultClassName }: 
 
       {children}
     </Dialog>
+  );
+}
+
+// Shapes imported image artwork for reuse without copying asset imports.
+
+export function Art({
+  image,
+  className = "",
+  alt = "",
+}: {
+  image: StaticImageData | string;
+  className?: string;
+  alt?: string;
+}) {
+  return (
+    <span
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={!alt}
+      className={"block bg-center bg-no-repeat " + className}
+      style={{
+        backgroundImage: "url(" + (typeof image === "string" ? image : image.src) + ")",
+      }}
+    />
   );
 }

@@ -2,22 +2,22 @@
 
 // Coordinates dashboard navigation, selected tables, panes and order entry.
 
-import { Button } from "@/components/Button";
+import { Button } from "@/components/ui/Controls";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { TablesBoard } from "@/components/TablesBoard";
-import { OrderEntry } from "@/components/OrderEntry";
+import { TablesBoard } from "@/components/features/Tables";
+import { OrderEntry } from "@/components/features/OrderEntry";
 import { newOrder } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 import { useHome } from "@/hooks/useHome";
-import { HomeHeader } from "@/components/HomeHeader";
-import { HomeContent } from "@/components/HomeContent";
-import { HomeDialogs } from "@/components/HomeDialogs";
-import { OrderPanel } from "@/components/OrderPanel";
-import { AIHelper } from "@/components/AIHelper";
-import { HomeSidebar } from "@/components/HomeSidebar";
-import { HomeIcon } from "@/components/HomeIcon";
-import pattern from "@/images/home/food-pattern.png";
+import { HomeHeader, HomeSidebar } from "@/components/layout/Navigation";
+import { HomeContent } from "@/components/features/HomeContent";
+import { HomeDialogs } from "@/components/features/HomeDialogs";
+import { OrderPanel } from "@/components/features/OrderPanel";
+import { AIHelper } from "@/components/features/AIHelper";
+
+import { HomeIcon } from "@/assets/icons/HomeIcon";
+import pattern from "@/assets/images/home/food-pattern.png";
 
 export function Home({
   tablesPage = false,

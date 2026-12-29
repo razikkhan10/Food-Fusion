@@ -1,7 +1,6 @@
-// Owns the shared order draft and coordinates menu, notes, invoice and submission.
-import { Button } from "@/components/Button";
-import { Select } from "@/components/Select";
-import { Bell, ChevronRight, Search } from "lucide-react";
+// Order entry, item recommendations and order confirmation.
+import { Button, Input, Select } from "@/components/ui/Controls";
+import { Bell, ChevronRight, Search, Check } from "lucide-react";
 import { useState } from "react";
 import {
   dineInMenuOffset,
@@ -12,19 +11,17 @@ import {
   tables,
   total,
 } from "@/modules/orderModel";
-import { InvoiceDownload } from "@/components/InvoiceDownload";
-import { Modal } from "@/components/Dialog";
+import { InvoiceDownload, OrderCart, Quantity } from "@/components/features/OrderCards";
+import { Modal, Dialog } from "@/components/ui/Surfaces";
 import type { Data, Order, OrderItemDetails, OrderMode } from "@/types/home";
-import { SuccessDialog } from "@/components/SuccessDialog";
-import { DineInMenu } from "@/components/DineInMenu";
-import { OrderCart, Quantity } from "@/components/OrderCart";
+import { DineInMenu } from "@/components/features/DineInMenu";
 import { rupees } from "@/utils/format";
 import { dineInDishes, recommendations } from "@/modules/catalog";
 
+// Owns the shared order draft and coordinates menu, notes, invoice and submission.
+
 const pill =
   "inline-flex min-h-[clamp(40px,3vw,48px)] items-center justify-center rounded-full px-[clamp(14px,1.45vw,26px)] py-2 text-[clamp(13px,.92vw,16px)] font-medium disabled:cursor-not-allowed";
-const input =
-  "mt-1.5 min-h-[clamp(40px,3vw,48px)] w-full rounded-[clamp(8px,.52vw,12px)] border border-[#777] bg-cashier-surface px-[clamp(12px,1.1vw,24px)] py-2 text-[clamp(14px,.95vw,17px)] font-medium outline-none placeholder:text-[clamp(12px,.83vw,14px)] placeholder:font-normal placeholder:text-[#777] focus:border-[#bf803e]";
 
 type Props = {
   draft: Order;
@@ -61,7 +58,8 @@ function RecommendationsDialog({
       <div className="space-y-3">
         {recommendations.map((extra) => (
           <label key={extra.name} className="flex cursor-pointer items-center gap-3">
-            <input
+            <Input
+              variant="bare"
               type="checkbox"
               checked={extras.some((item) => item.name === extra.name)}
               className="size-4 accent-[#6859cd]"
@@ -236,29 +234,28 @@ export function OrderEntry({
               className="border-cashier-border bg-cashier-surface mt-[clamp(2px,.45vw,9px)] shrink-0 rounded-[18px] border p-[clamp(14px,1.5vw,24px)] text-[clamp(13px,.92vw,16px)]"
             >
               <div className="grid gap-x-[clamp(12px,1.5vw,24px)] gap-y-[clamp(12px,1.35vh,20px)] @min-[400px]:grid-cols-2 @min-[650px]:grid-cols-[repeat(2,minmax(0,3fr))_minmax(0,2fr)]">
-                <label className="min-w-0">
-                  Name
-                  <input
-                    className={input}
-                    placeholder="Customer’s name here"
-                    required
-                    maxLength={48}
-                    value={order.guest}
-                    onChange={(event) => editDetails({ guest: event.target.value })}
-                  />
-                </label>
-                <label className="min-w-0">
-                  Contact No
-                  <input
-                    className={`${input} placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent`}
-                    placeholder="Customer’s contact no here"
-                    required
-                    type="tel"
-                    pattern="[+]?[0-9 ]{7,18}"
-                    value={order.phone}
-                    onChange={(event) => editDetails({ phone: event.target.value })}
-                  />
-                </label>
+                <Input
+                  label="Name"
+                  wrapperClassName="min-w-0"
+                  variant="order"
+                  placeholder="Customer’s name here"
+                  required
+                  maxLength={48}
+                  value={order.guest}
+                  onChange={(event) => editDetails({ guest: event.target.value })}
+                />
+                <Input
+                  label="Contact No"
+                  wrapperClassName="min-w-0"
+                  variant="order"
+                  className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                  placeholder="Customer’s contact no here"
+                  required
+                  type="tel"
+                  pattern="[+]?[0-9 ]{7,18}"
+                  value={order.phone}
+                  onChange={(event) => editDetails({ phone: event.target.value })}
+                />
                 <label className="min-w-0">
                   Order Type
                   <Select
@@ -277,28 +274,28 @@ export function OrderEntry({
                     ))}
                   </Select>
                 </label>
-                <label className="min-w-0">
-                  E-mail (Optional)
-                  <input
-                    className={`${input} placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent`}
-                    placeholder="Customer’s E-mail ID here"
-                    type="email"
-                    value={order.email ?? ""}
-                    onChange={(event) => editDetails({ email: event.target.value })}
-                  />
-                </label>
+                <Input
+                  label="E-mail (Optional)"
+                  wrapperClassName="min-w-0"
+                  variant="order"
+                  className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                  placeholder="Customer’s E-mail ID here"
+                  type="email"
+                  value={order.email ?? ""}
+                  onChange={(event) => editDetails({ email: event.target.value })}
+                />
                 {isDelivery && (
-                  <label className="min-w-0 @min-[400px]:col-span-2">
-                    Delivery Address
-                    <input
-                      className={`${input} placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent`}
-                      placeholder="Customer’s Address here"
-                      required
-                      autoComplete="street-address"
-                      value={order.address}
-                      onChange={(event) => editDetails({ address: event.target.value })}
-                    />
-                  </label>
+                  <Input
+                    label="Delivery Address"
+                    wrapperClassName="min-w-0 @min-[400px]:col-span-2"
+                    variant="order"
+                    className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                    placeholder="Customer’s Address here"
+                    required
+                    autoComplete="street-address"
+                    value={order.address}
+                    onChange={(event) => editDetails({ address: event.target.value })}
+                  />
                 )}
                 {isDineIn && (
                   <div className="flex min-w-0 flex-wrap gap-3 @min-[400px]:col-span-2">
@@ -385,7 +382,8 @@ export function OrderEntry({
               <div className="relative min-w-[150px] flex-1">
                 <label className="bg-cashier-warm flex min-h-[clamp(40px,3vw,48px)] items-center gap-3 rounded-full border border-[var(--cashier-primary)] px-[clamp(14px,1.1vw,24px)] py-2.5">
                   <Search size={18} className="text-cashier-muted shrink-0" />
-                  <input
+                  <Input
+                    variant="bare"
                     type="search"
                     aria-label="Search for items"
                     placeholder="Search for items"
@@ -496,5 +494,63 @@ export function OrderEntry({
         <SuccessDialog orderId={order.id} onHome={onHome} onOrders={() => onOrders(order)} />
       )}
     </>
+  );
+}
+
+// Shows order confirmation with the existing two follow-up actions.
+
+function SuccessDialog({
+  orderId,
+  onOrders,
+  onHome,
+}: {
+  orderId: number;
+  onOrders: () => void;
+  onHome: () => void;
+}) {
+  return (
+    <Dialog
+      onDismiss={onHome}
+      titleId="dine-success-title"
+      className="bg-cashier-surface text-cashier-text m-auto max-h-[calc(100dvh-24px)] w-[min(380px,calc(100vw-24px))] overflow-y-auto rounded-[clamp(16px,1.1vw,22px)] px-[clamp(20px,2.4vw,38px)] pt-[clamp(20px,2.5vw,38px)] pb-[clamp(20px,2.4vw,36px)] text-center backdrop:bg-black/50"
+    >
+      <span
+        aria-hidden="true"
+        className="mx-auto grid size-[clamp(64px,5vw,84px)] place-items-center rounded-full bg-[#95d82b] p-1.5 text-white ring-[clamp(3px,.26vw,5px)] ring-[#95d82b] ring-inset"
+      >
+        <span className="grid size-full place-items-center rounded-full border-[clamp(3px,.26vw,5px)] border-white">
+          <Check className="size-[72%]" strokeWidth={2.8} />
+        </span>
+      </span>
+      <h2
+        id="dine-success-title"
+        className="mt-[clamp(12px,1vw,18px)] text-[clamp(21px,1.5vw,26px)] leading-[1.45] font-semibold"
+      >
+        Order Generated
+        <br />
+        Successfully!
+      </h2>
+      <p className="text-cashier-muted mt-[clamp(8px,.8vw,12px)] text-[clamp(13px,.95vw,16px)]">
+        Order #{orderId} was saved in this cashier demo.
+      </p>
+      <div className="mt-[clamp(14px,1.4vw,23px)] grid gap-[clamp(8px,.8vw,13px)] text-[clamp(14px,.95vw,16px)] font-medium">
+        <Button
+          type="button"
+          onClick={onOrders}
+          variant="primary"
+          className="min-h-[clamp(40px,3vw,48px)]"
+        >
+          Go To Orders
+        </Button>
+        <Button
+          type="button"
+          onClick={onHome}
+          variant="outline"
+          className="min-h-[clamp(40px,3vw,48px)]"
+        >
+          Go To Homepage
+        </Button>
+      </div>
+    </Dialog>
   );
 }

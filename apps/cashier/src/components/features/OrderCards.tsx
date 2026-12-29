@@ -1,10 +1,14 @@
-// Reuses quantity controls and renders the order draft or compact cart.
-import { Button } from "@/components/Button";
-import { Minus, Plus, Pencil } from "lucide-react";
-import { itemPrice, menu, total } from "@/modules/orderModel";
-import type { Order } from "@/types/home";
+"use client";
 
+// Shared cart, order details and receipt download.
+import { Button, type ButtonProps } from "@/components/ui/Controls";
+import { Minus, Plus, Pencil } from "lucide-react";
+import { itemPrice, menu, total, label } from "@/modules/orderModel";
+import type { Order } from "@/types/home";
 import { rupees } from "@/utils/format";
+import { useState, type ReactNode } from "react";
+
+// Reuses quantity controls and renders the order draft or compact cart.
 
 export function Quantity({
   index,
@@ -154,5 +158,128 @@ export function OrderCart({
         )}
       </table>
     </div>
+  );
+}
+
+// Shows a saved order and offers its receipt as a PDF.
+
+export function OrderDetails({ order, onOpen }: { order: Order; onOpen?: () => void }) {
+  return (
+    <div className="space-y-2 text-xs leading-5">
+      <h3 className="text-sm font-semibold">
+        {onOpen ? (
+          <Button type="button" onClick={onOpen}>
+            {label(order)}
+          </Button>
+        ) : (
+          label(order)
+        )}
+      </h3>
+      <p>
+        {order.guest} {order.phone}
+      </p>
+      {order.address && <p>{order.address}</p>}
+      <p>
+        Order No. #{order.id} ·{" "}
+        {new Date(order.created).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })}
+      </p>
+      {menu.map(([name], i) =>
+        order.items[i] ? (
+          <div key={name} className="flex justify-between">
+            <span>
+              {order.items[i]} × {name}
+            </span>
+            ₹{itemPrice(i, order.itemDetails) * (order.items[i] ?? 0)}
+          </div>
+        ) : null,
+      )}
+      <p className="border-cashier-border border-t pt-2 font-semibold">
+        {total(order.items, order.itemDetails)
+          ? "Total ₹" + total(order.items, order.itemDetails)
+          : "Table booked · No items yet"}
+      </p>
+      {order.items.some((count) => count > 0) && (
+        <InvoiceDownload
+          order={order}
+          className="min-h-9 rounded-full border border-[var(--cashier-primary)] px-3 text-[var(--cashier-primary-ink)]"
+        >
+          Download Invoice PDF
+        </InvoiceDownload>
+      )}
+    </div>
+  );
+}
+
+// Formats order data for the shared receipt PDF generator.
+
+export function InvoiceDownload({
+  order,
+  children,
+  className,
+  variant = "outline",
+  disabled = false,
+}: {
+  order: Order;
+  children: ReactNode;
+  className?: string;
+  variant?: ButtonProps["variant"];
+  disabled?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function download() {
+    setBusy(true);
+    setError(false);
+    try {
+      const items = menu.flatMap(([name], index) => {
+        const quantity = order.items[index] ?? 0;
+        if (quantity <= 0) return [];
+        return [
+          {
+            name,
+            quantity,
+            unitPrice: itemPrice(index, order.itemDetails),
+            extras: order.itemDetails?.[index]?.extras.map((extra) => extra.name) ?? [],
+          },
+        ];
+      });
+      const { downloadReceiptPdf } = await import("@ff/features/billing/receipt");
+      downloadReceiptPdf({
+        orderNumber: order.id,
+        date: new Date(order.created || Date.now()),
+        customer: order.guest.trim(),
+        table: order.mode === "Dine In" ? order.table : 0,
+        service: order.mode,
+        paymentStatus: order.created ? "Payment pending" : "Draft order | Payment pending",
+        items,
+      });
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Button
+        variant={variant}
+        type="button"
+        disabled={disabled || busy}
+        className={className}
+        onClick={download}
+      >
+        {busy ? "Generating PDF…" : children}
+      </Button>
+      {error && (
+        <p role="alert" className="basis-full text-sm text-red-700">
+          PDF download failed. Try again.
+        </p>
+      )}
+    </>
   );
 }

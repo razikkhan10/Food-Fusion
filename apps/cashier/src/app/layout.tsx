@@ -6,7 +6,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { headers } from "next/headers";
 import { getTenantBranding } from "@ff/api-client";
-import { Providers } from "@/components/AppProviders";
+import { Providers } from "@/components/layout/AppProviders";
 import "@/app/globals.css";
 
 export const metadata = { title: "Food Fusion - Cashier" };

@@ -62,3 +62,45 @@ export function hasOrderDetails(order: Order) {
     (order.mode !== "Delivery" || order.address.trim()),
   );
 }
+
+// Convert register data into one table view for the board, booking screen and picker.
+export type TableStatus = "Available" | "Active" | "Reserved";
+export type TableView = (typeof tables)[number] & {
+  status: TableStatus;
+  order?: Order;
+  reservation?: Data["bookings"][number];
+  guest?: string;
+};
+
+export const tableGroups = [
+  { seats: 2, title: "Table for 2 members" },
+  { seats: 4, title: "Table for 4 members" },
+  { seats: 12, title: "Table for Family" },
+];
+
+// Booking dates are entered and compared in the cashier's local time.
+export function isUpcomingBooking(when: string, now: Date) {
+  return new Date(when) > now;
+}
+
+export function getTableCards(data: Data, now: Date): TableView[] {
+  return tables.map((table) => {
+    const order = data.orders.find((item) => item.table === table.id);
+    const reservation = data.bookings.find(
+      (item) => item.table === table.id && isUpcomingBooking(item.when, now),
+    );
+    return {
+      ...table,
+      order,
+      reservation,
+      status: order ? "Active" : reservation ? "Reserved" : "Available",
+      guest: order?.guest ?? reservation?.guest,
+    };
+  });
+}
+
+export function matchesTable(table: TableView, query: string) {
+  return `table ${table.id} ${table.status} ${table.guest ?? ""}`
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
+}

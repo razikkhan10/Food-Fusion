@@ -1,11 +1,14 @@
-// Displays register totals, reservations and the selected order.
-import { Button } from "@/components/Button";
+// Order panel, totals and scheduled booking cards.
+import { Card } from "@/components/ui/Surfaces";
+import { Button, Input } from "@/components/ui/Controls";
 import { useState } from "react";
-import { Plus, Search, CalendarClock, ChevronDown, X } from "lucide-react";
-import { label, tables } from "@/modules/orderModel";
+import { Plus, Search, CalendarClock, ChevronDown, X, Pencil, Phone, Trash2 } from "lucide-react";
+import { getTableCards, isUpcomingBooking, label } from "@/modules/orderModel";
 import type { Data, Order, Booking } from "@/types/home";
-import { ReservationCard } from "@/components/ReservationCard";
-import { OrderDetails } from "@/components/OrderDetails";
+import { OrderDetails } from "@/components/features/OrderCards";
+
+// Displays register totals, reservations and the selected order.
+
 export function OrderPanel({
   data,
   selected,
@@ -26,7 +29,11 @@ export function OrderPanel({
   filter: (s: string) => void;
 }) {
   const [q, search] = useState("");
-  const active = data.orders.filter((o) => o.table).length;
+  const now = new Date();
+  const tableCards = getTableCards(data, now);
+  const active = tableCards.filter(({ status }) => status === "Active").length;
+  const available = tableCards.filter(({ status }) => status === "Available").length;
+  const upcoming = data.bookings.filter(({ when }) => isUpcomingBooking(when, now)).length;
   const results = data.orders.filter((o) =>
     (label(o) + " " + o.guest + " #" + o.id).toLowerCase().includes(q.toLowerCase().trim()),
   );
@@ -39,7 +46,8 @@ export function OrderPanel({
       <div className="bg-cashier-surface/35 mt-[1.5em] rounded-[1.1em] px-[1em] pt-[1.5em]">
         <label className="text-cashier-muted mx-[.5em] mb-[1em] flex h-[3em] items-center gap-[1em] rounded-full border border-white px-[1em]">
           <Search className="size-[1.4em] shrink-0" strokeWidth={1.5} />
-          <input
+          <Input
+            variant="bare"
             className="text-cashier-text placeholder:text-cashier-muted w-full min-w-0 py-2 text-[.86em] outline-none"
             aria-label="Search orders"
             placeholder="Table or Order status"
@@ -62,12 +70,12 @@ export function OrderPanel({
           )}
         </label>
         {selected ? (
-          <div className="bg-cashier-surface mt-2 rounded-2xl p-4 shadow-md">
+          <Card className="mt-2 rounded-2xl p-4 shadow-md">
             <OrderDetails order={selected} />
             <Button className="mt-3 text-orange-800 underline" onClick={() => review(selected)}>
               Manage order
             </Button>
-          </div>
+          </Card>
         ) : q ? (
           <div className="py-3">
             {results.length
@@ -85,8 +93,8 @@ export function OrderPanel({
         ) : (
           [
             ["Active Tables", active, "bg-[#9ed523]"],
-            ["Available Tables", tables.length - active, "bg-[#ffdc00]"],
-            ["Reservations", data.bookings.length, "bg-[#dc123e] text-white"],
+            ["Available Tables", available, "bg-[#ffdc00]"],
+            ["Reservations", upcoming, "bg-[#dc123e] text-white"],
           ].map(([title, count, color]) => (
             <Button
               key={title}
@@ -113,7 +121,7 @@ export function OrderPanel({
         <Plus size={17} />
         Schedule New Order
       </Button>
-      <details open className="group bg-cashier-surface/35 mb-20 rounded-[1em] px-[1em]">
+      <details open className="bg-cashier-surface/35 group mb-20 rounded-[1em] px-[1em]">
         <summary className="flex h-[4em] cursor-pointer items-center gap-2 font-medium">
           <CalendarClock className="text-rose-500" size={17} />
           Scheduled Orders
@@ -121,9 +129,73 @@ export function OrderPanel({
         </summary>
         {!data.bookings.length && <p className="py-3">No scheduled orders</p>}
         {data.bookings.map((b) => (
-          <ReservationCard key={b.id} booking={b} onEdit={edit} onCancel={remove} />
+          <ReservationCard
+            key={b.id}
+            booking={b}
+            past={!isUpcomingBooking(b.when, now)}
+            onEdit={edit}
+            onCancel={remove}
+          />
         ))}
       </details>
     </div>
+  );
+}
+
+// Presents one booking and its actions using props.
+
+type Props = {
+  booking: Booking;
+  past: boolean;
+  onEdit: (booking: Booking) => void;
+  onCancel: (booking: Booking) => void;
+};
+function ReservationCard({ booking, past, onEdit, onCancel }: Props) {
+  return (
+    <Card
+      as="article"
+      className="flex items-center justify-between gap-2 border-t border-white bg-transparent py-[1em] text-[max(12px,.82em)] leading-[1.85]"
+    >
+      <div className="min-w-0 break-words [&_b]:font-medium">
+        Name: <b>{booking.guest}</b>
+        <br />
+        Booking ID: {booking.id}
+        <br />
+        {new Date(booking.when).toLocaleString("en-IN", {
+          dateStyle: "short",
+          timeStyle: "short",
+        })}
+        <br />
+        Booking for: {booking.people}
+        <br />
+        {booking.table ? `Table ${booking.table}` : "No table assigned"}
+        {past && <span className="text-cashier-muted ml-2 font-medium">Past booking</span>}
+      </div>
+      <div className="grid gap-2">
+        <Button
+          aria-label={"Edit " + booking.guest}
+          onClick={() => onEdit(booking)}
+          className="bg-cashier-surface/70 rounded-full p-1 text-indigo-500"
+        >
+          <Pencil size={14} />
+        </Button>
+        {booking.phone && (
+          <a
+            href={"tel:" + booking.phone}
+            aria-label={"Call " + booking.guest}
+            className="p-1 text-green-700"
+          >
+            <Phone size={14} />
+          </a>
+        )}
+        <Button
+          aria-label={"Cancel " + booking.guest}
+          onClick={() => onCancel(booking)}
+          className="bg-cashier-surface/70 rounded-full p-1 text-red-500"
+        >
+          <Trash2 size={14} />
+        </Button>
+      </div>
+    </Card>
   );
 }

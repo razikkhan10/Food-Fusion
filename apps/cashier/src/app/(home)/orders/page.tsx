@@ -2,8 +2,8 @@
  * Route: /orders  -  Orders list.
  * Routing only: the actual screen lives in src/modules/orders/OrdersScreen.tsx
  */
-import { OrdersScreen } from "@/components/OrdersScreen";
+import { FeaturePlaceholder } from "@/components/features/FeaturePlaceholder";
 
 export default function Page() {
-  return <OrdersScreen />;
+  return <FeaturePlaceholder title="Orders" description="Orders list" />;
 }

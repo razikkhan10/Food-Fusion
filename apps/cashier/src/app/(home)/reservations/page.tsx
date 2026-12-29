@@ -1,6 +1,6 @@
 // Reservations.
-import { ReservationsScreen } from "@/components/ReservationsScreen";
+import { FeaturePlaceholder } from "@/components/features/FeaturePlaceholder";
 
 export default function Page() {
-  return <ReservationsScreen />;
+  return <FeaturePlaceholder title="Reservations" description="Reservations" />;
 }

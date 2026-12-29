@@ -1,8 +1,9 @@
 // Renders food cards, category filters and the order cart.
-import { Card } from "@/components/Card";
+import { Card } from "@/components/ui/Surfaces";
 
-import { Button } from "@/components/Button";
-import { InvoiceDownload } from "@/components/InvoiceDownload";
+import { Button, Input } from "@/components/ui/Controls";
+
+import { InvoiceDownload, OrderCart, Quantity } from "@/components/features/OrderCards";
 import Image from "next/image";
 import { Bell, ChevronLeft, ChevronRight, CircleAlert, Coins, Percent, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,6 @@ import { dineInMenuOffset, menu, modes, total } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 import { baseMenuArtwork, categories, dineInDishes } from "@/modules/catalog";
 import { rupees } from "@/utils/format";
-import { OrderCart, Quantity } from "@/components/OrderCart";
 
 const filters = ["All", "Veg", "Non Veg", "Chef’s Special"];
 
@@ -141,7 +141,8 @@ export function DineInMenu({
           {searchVisible && (
             <label className="bg-cashier-warm flex w-full items-center gap-2 rounded-full border border-[var(--cashier-primary)] px-4 py-2">
               <Search size={17} className="shrink-0" />
-              <input
+              <Input
+                variant="bare"
                 autoFocus
                 type="search"
                 aria-label="Search menu"

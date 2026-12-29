@@ -12,7 +12,7 @@
 /* Load the bundled fonts through CSS so screens never import font configuration. */
 @font-face {
   font-family: "Cashier Poppins";
-  src: url("../fonts/poppins-latin-400-normal.woff2") format("woff2");
+  src: url("../assets/fonts/poppins-latin-400-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -20,7 +20,7 @@
 
 @font-face {
   font-family: "Cashier Poppins";
-  src: url("../fonts/poppins-latin-500-normal.woff2") format("woff2");
+  src: url("../assets/fonts/poppins-latin-500-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -28,7 +28,7 @@
 
 @font-face {
   font-family: "Cashier Poppins";
-  src: url("../fonts/poppins-latin-600-normal.woff2") format("woff2");
+  src: url("../assets/fonts/poppins-latin-600-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 @font-face {
   font-family: "Cashier Poppins";
-  src: url("../fonts/poppins-latin-700-normal.woff2") format("woff2");
+  src: url("../assets/fonts/poppins-latin-700-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -44,7 +44,7 @@
 
 @font-face {
   font-family: "Cashier Montserrat Alternates";
-  src: url("../fonts/brand.woff2") format("woff2");
+  src: url("../assets/fonts/brand.woff2") format("woff2");
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -277,5 +277,39 @@ body,
   .cashier-select option:focus-visible {
     background: var(--cashier-warm);
     color: var(--cashier-text);
+  }
+}
+
+/* Use the same grid in the table board, Home and quick picker. */
+.cashier-table-grid {
+  --table-card: clamp(112px, 9.1vw, 170px);
+  --table-gap: clamp(10px, 1vw, 18px);
+  display: grid;
+  max-width: calc(6 * var(--table-card) + 5 * var(--table-gap));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 108px), 1fr));
+  gap: clamp(10px, 1.2vh, 16px) var(--table-gap);
+}
+
+@media (min-width: 40rem) {
+  .cashier-table-grid {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--table-card)), var(--table-card))
+    );
+  }
+}
+
+.cashier-table-grid-compact {
+  --table-card: var(--cashier-home-tile);
+  max-width: none;
+}
+
+@layer components {
+  .cashier-link-button {
+    color: var(--cashier-primary-ink);
+  }
+
+  .cashier-link-button:hover:not(:disabled) {
+    text-decoration: underline;
   }
 }

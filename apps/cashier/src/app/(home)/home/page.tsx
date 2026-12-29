@@ -1,5 +1,5 @@
 // Cashier home.
-import { Home } from "@/components/Home";
+import { Home } from "@/components/features/Home";
 
 export default async function HomePage({
   searchParams,

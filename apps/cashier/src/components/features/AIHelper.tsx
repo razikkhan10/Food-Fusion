@@ -2,14 +2,15 @@
 
 // Renders the local chat helper and lets the shell control its visibility.
 
-import { Button } from "@/components/Button";
+import { Button, Input } from "@/components/ui/Controls";
+
 import { useEffect, useRef, useState } from "react";
 import { SendHorizontal } from "lucide-react";
 import { label, menu, tables } from "@/modules/orderModel";
 import type { Data } from "@/types/home";
-import { Art } from "@/components/Art";
-import avatar from "@/images/home/cashier.png";
-import { HelperIcon } from "@/components/HelperIcon";
+import { Art } from "@/components/ui/Surfaces";
+import avatar from "@/assets/images/home/cashier.png";
+import { HelperIcon } from "@/assets/icons/HelperIcon";
 
 type Message = { from: "helper" | "cashier"; text: string; time: string };
 type Props = {
@@ -185,7 +186,8 @@ export function AIHelper({ data, open, onOpenChange }: Props) {
               input.current?.focus({ preventScroll: true });
             }}
           >
-            <input
+            <Input
+              variant="bare"
               ref={input}
               name="message"
               aria-label="Message"

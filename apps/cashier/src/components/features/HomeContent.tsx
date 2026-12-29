@@ -1,8 +1,110 @@
 "use client";
 
-// Renders the decorative dining illustration and its motion.
-
+// Home content, including the empty state and its animation.
+import { tableGroups } from "@/modules/orderModel";
+import { Card } from "@/components/ui/Surfaces";
+import { TableSection, TableCard } from "@/components/features/Tables";
+import { OrderDetails } from "@/components/features/OrderCards";
+import type { HomeController } from "@/hooks/useHome";
+import { Button } from "@/components/ui/Controls";
 import { useEffect, useRef } from "react";
+
+// Chooses the table, empty or filtered order views.
+
+type Props = Pick<
+  HomeController,
+  "board" | "visible" | "openTable" | "selected" | "view" | "filtered" | "q" | "mode" | "start"
+>;
+export function HomeContent({
+  board,
+  visible,
+  openTable,
+  selected,
+  view,
+  filtered,
+  q,
+  mode,
+  start,
+}: Props) {
+  return (
+    <>
+      <div className="flex flex-1 [scrollbar-width:none] flex-col overflow-y-auto pt-[.07em] has-[section]:pb-24 md:group-data-[chat=true]/screen:pr-[calc(var(--chat-width)+var(--chat-inset)_-_4em)] [&::-webkit-scrollbar]:hidden">
+        {board ? (
+          <>
+            {tableGroups.map(({ seats, title }) => (
+              <TableSection
+                key={seats}
+                title={title}
+                seats={seats}
+                tables={visible}
+                selected={selected}
+                onTableClick={openTable}
+                compact
+              />
+            ))}
+            {!visible.length && <p className="my-6">No matching tables on this floor.</p>}
+          </>
+        ) : filtered.length ? (
+          <div className="cashier-table-grid cashier-table-grid-compact mt-5 p-1">
+            {filtered.map((o) =>
+              o.table ? (
+                <TableCard
+                  key={o.id}
+                  id={o.table}
+                  guest={o.guest}
+                  status="Active"
+                  onClick={() => view(o)}
+                  selected={o.id === selected}
+                />
+              ) : (
+                <Card
+                  as="article"
+                  className="rounded-xl bg-[var(--cashier-soft)] p-4 text-left break-words shadow-md"
+                  key={o.id}
+                >
+                  <OrderDetails order={o} onOpen={() => view(o)} />
+                </Card>
+              ),
+            )}
+          </div>
+        ) : q ? (
+          <p className="py-6">No matching orders.</p>
+        ) : (
+          <EmptyState
+            title={mode === "Dine In" ? "No Active Tables" : "No " + mode + " Orders"}
+            action={
+              mode === "Dine In"
+                ? "Ready to Book your first one? Let’s get started!"
+                : "Create your first " + mode + " order"
+            }
+            go={start}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+// Displays the empty view and its illustration for the active mode.
+
+function EmptyState({ title, action, go }: { title: string; action: string; go: () => void }) {
+  return (
+    <Button
+      onClick={go}
+      className="group relative m-auto flex flex-col items-center self-center px-2 text-center md:bottom-[4.2vh] min-[72rem]:bottom-[5.6vh] min-[72rem]:max-[87.5rem]:left-[.5%] min-[87.5rem]:bottom-[5.1vh]"
+    >
+      <DiningAnimation />
+      <strong className="text-cashier-muted mt-[.48em] text-[clamp(19px,1.55vw,29px)] leading-[1.4] font-semibold max-md:text-xl">
+        {title}
+      </strong>
+      <span className="mt-[.8em] text-[clamp(13px,1vw,17px)] tracking-[.05em] text-[var(--cashier-primary)] max-md:text-sm">
+        {action}
+      </span>
+    </Button>
+  );
+}
+
+// Renders the decorative dining illustration and its motion.
 
 // Coordinates in a 416-unit viewBox. Each row is rest, outward tilt, rebound.
 // Interpolating the same joints keeps the legs connected to the seats.
@@ -82,7 +184,7 @@ function poseAt(ms: number) {
   }
   return 0;
 }
-export function DiningAnimation() {
+function DiningAnimation() {
   const icon = useRef<SVGSVGElement>(null);
   const frame = useRef<number | null>(null);
   function play() {
