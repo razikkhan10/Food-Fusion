@@ -1,9 +1,7 @@
-/**
- * Route: /orders  -  Orders list.
- * Routing only: the actual screen lives in src/modules/orders/OrdersScreen.tsx
- */
+// Shares the placeholder screen for this route.
 import { FeaturePlaceholder } from "@/components/features/FeaturePlaceholder";
 
+// Render this route's heading through the shared placeholder.
 export default function Page() {
   return <FeaturePlaceholder title="Orders" description="Orders list" />;
 }

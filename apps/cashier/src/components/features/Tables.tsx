@@ -9,6 +9,7 @@ import tableArtwork from "@/assets/images/home/table.png";
 
 // Builds the searchable table board from existing order and reservation data.
 
+// List tables by capacity and pass table clicks back to the dashboard controller.
 export function TablesBoard({
   tableCards,
   openTable,
@@ -85,7 +86,7 @@ export function TablesBoard({
           />
         )}
       </header>
-      <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain pb-24 xl:pb-10 [&::-webkit-scrollbar]:hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24 xl:pb-10">
         {tableGroups.map(({ seats, title }) => (
           <TableSection
             key={seats}
@@ -103,6 +104,7 @@ export function TablesBoard({
 
 // Reuses the same table grid for the Tables board and the Home booking view.
 
+// Render one capacity group from the same table data and shared table cards.
 export function TableSection({
   title,
   seats,
@@ -161,6 +163,7 @@ type Props = {
   onClick: () => void;
 };
 
+// Use the status prop to show Available, Active or Reserved with the appropriate label and icon.
 export function TableCard({ id, status, guest, selected, onClick }: Props) {
   return (
     <Button

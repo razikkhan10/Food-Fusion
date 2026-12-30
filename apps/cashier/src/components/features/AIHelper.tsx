@@ -19,6 +19,7 @@ type Props = {
   onOpenChange: (next: boolean) => void;
 };
 
+// Answer supported register questions using the current local orders and table counts.
 function localReply(q: string, data: Data): string {
   if (/^(hi|hy|hello|hey)[!. ]*$/i.test(q)) return "Hi! I can check a table or count reservations.";
   const id = Number(q.match(/table\s*(?:no\.?\s*|#\s*)?(\d+)/i)?.[1]);
@@ -44,11 +45,13 @@ function localReply(q: string, data: Data): string {
           ? tables.length - data.orders.filter((x) => x.table).length + " tables available."
           : "I can look up tables and reservation counts.";
 }
+// Format the time shown beside a helper chat message.
 function timeLabel() {
   return new Date()
     .toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
     .replace(":", ".");
 }
+// Render a message or the opening prompt in the helper chat.
 function Bubble({ message, greeting }: { message: Message; greeting: boolean }) {
   const own = message.from === "cashier";
   return (
@@ -86,16 +89,19 @@ function Bubble({ message, greeting }: { message: Message; greeting: boolean }) 
   );
 }
 
+// Render the Cashier helper and answer questions from the current demo data.
 export function AIHelper({ data, open, onOpenChange }: Props) {
   const dock = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [history, setHistory] = useState<Message[]>([]);
+  // Close the helper panel through the parent callback.
   function close() {
     onOpenChange(false);
     launcher.current?.focus({ preventScroll: true });
   }
+  // Open or close the helper from its floating button.
   function toggle() {
     if (open) {
       close();
@@ -110,6 +116,7 @@ export function AIHelper({ data, open, onOpenChange }: Props) {
     const viewport = window.visualViewport;
     const node = dock.current;
     if (!node) return;
+    // Update the helper position when browser size or the visible viewport changes.
     function syncViewport() {
       if (!viewport || !node) return;
       node.style.setProperty("--visible-height", viewport.height + "px");
@@ -164,7 +171,7 @@ export function AIHelper({ data, open, onOpenChange }: Props) {
             role="log"
             aria-label="Chat messages"
             aria-live="polite"
-            className="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-[1.6em] overflow-y-auto overscroll-contain pb-1 [&::-webkit-scrollbar]:hidden [@media(max-height:680px)]:gap-[.55em]"
+            className="flex min-h-0 flex-1 flex-col gap-[1.6em] overflow-y-auto overscroll-contain pb-1 [@media(max-height:680px)]:gap-[.55em]"
           >
             {history.map((message, i) => (
               <Bubble key={i} message={message} greeting={i === 0} />

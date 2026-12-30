@@ -32,6 +32,7 @@ type HomeHeaderProps = Pick<
   | "q"
   | "storageError"
 >;
+// Render the dashboard title, order tabs and header controls for the current view.
 export function HomeHeader({
   board,
   available,
@@ -136,6 +137,7 @@ const entries = [
 ] as const;
 type HomeSidebarProps = {
   menuActive?: boolean;
+  scheduleActive?: boolean;
   board: boolean;
   mini: boolean;
   mobile: boolean;
@@ -143,6 +145,7 @@ type HomeSidebarProps = {
   drawer: (value: boolean) => void;
   navigate: (name: string) => void;
 };
+// Render full or compact navigation and highlight the active screen.
 export function HomeSidebar({
   board,
   mini,
@@ -151,12 +154,13 @@ export function HomeSidebar({
   drawer,
   navigate,
   menuActive = false,
+  scheduleActive = false,
 }: HomeSidebarProps) {
   const hidden = mobile ? "" : mini ? "md:hidden" : "md:max-[72rem]:hidden";
   return (
     <aside
       className={
-        "cashier-sidebar-type bg-cashier-surface relative h-full shrink-0 [scrollbar-width:none] overflow-y-auto rounded-r-[2.14em] shadow-[4px_1px_14px_#0002] md:w-[5.86em] [&::-webkit-scrollbar]:hidden " +
+        "cashier-sidebar-type bg-cashier-surface relative h-full shrink-0 overflow-y-auto rounded-r-[2.14em] shadow-[4px_1px_14px_#0002] md:w-[5.86em] " +
         (mobile
           ? "md:max-[72rem]:absolute md:max-[72rem]:w-[19.714em]!"
           : mini
@@ -223,7 +227,9 @@ export function HomeSidebar({
         }
       >
         {entries.map((name) => {
-          const active = menuActive ? name === "Menu" : board ? name === "Tables" : name === "Home";
+          const active =
+            name ===
+            (menuActive ? "Menu" : scheduleActive ? "Schedule" : board ? "Tables" : "Home");
           return (
             <Button
               key={name}
@@ -263,6 +269,7 @@ type HomeTabsProps = {
   active: string | undefined;
   onSelect: (index: number) => void;
 };
+// Use the same tab styles for floor selection and order type selection.
 function HomeTabs({ board, active, onSelect }: HomeTabsProps) {
   return (
     <div className="mr-auto flex flex-wrap gap-2 max-md:w-full min-[72rem]:gap-[2.40476em] min-[87.5rem]:ml-[1.49em] min-[87.5rem]:translate-y-[.25em] min-[87.5rem]:[&>button:first-child]:mr-[.35714em]">

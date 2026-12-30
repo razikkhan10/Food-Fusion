@@ -1,11 +1,13 @@
 // Order entry, item recommendations and order confirmation.
 import { Button, Input, Select } from "@/components/ui/Controls";
-import { Bell, ChevronRight, Search, Check } from "lucide-react";
-import { useState } from "react";
+import { Bell, ChevronRight, Search, Check, X } from "lucide-react";
+import { useRef, useState } from "react";
 import {
   dineInMenuOffset,
   floors,
   hasOrderDetails,
+  canScheduleTable,
+  isUpcomingBooking,
   menu,
   modes,
   tables,
@@ -20,23 +22,21 @@ import { dineInDishes, recommendations } from "@/modules/catalog";
 
 // Owns the shared order draft and coordinates menu, notes, invoice and submission.
 
-const pill =
-  "inline-flex min-h-[clamp(40px,3vw,48px)] items-center justify-center rounded-full px-[clamp(14px,1.45vw,26px)] py-2 text-[clamp(13px,.92vw,16px)] font-medium disabled:cursor-not-allowed";
-
 type Props = {
   draft: Order;
   data: Data;
   tab: "details" | "menu";
   menuCartOpen: boolean;
   setTab: (tab: "details" | "menu") => void;
-  onBack: () => void;
-  onSave: (order: Order) => void;
+  onBack: (order: Order) => void;
+  onSave: (order: Order) => Order;
   onHome: () => void;
   onOrders: (order: Order) => void;
   onNotifications: () => void;
-  onSchedule: (order: Order) => void;
+  onScheduleNew: () => void;
 };
 
+// Edit the chosen dish's extras and notes. Apply changes only when Save & Proceed is pressed.
 function RecommendationsDialog({
   details,
   save,
@@ -93,7 +93,9 @@ function RecommendationsDialog({
         type="button"
         onClick={() => save({ extras, notes: notes.trim() })}
         variant="primary"
-        className={`${pill} mt-4 w-full`}
+        size="order"
+        className="mt-4"
+        fullWidth
       >
         Save &amp; Proceed
       </Button>
@@ -101,6 +103,7 @@ function RecommendationsDialog({
   );
 }
 
+// Keep details and cart edits in one draft while switching between the form and menu.
 export function OrderEntry({
   draft,
   data,
@@ -112,10 +115,10 @@ export function OrderEntry({
   onHome,
   onOrders,
   onNotifications,
-  onSchedule,
+  onScheduleNew,
 }: Props) {
   const [order, setOrder] = useState(draft);
-  const [detailsSaved, setDetailsSaved] = useState(false);
+  const [detailsSaved, setDetailsSaved] = useState(Boolean(draft.schedule || draft.id));
   const [floor, setFloor] = useState(
     () => tables.find((table) => table.id === draft.table)?.floor ?? 0,
   );
@@ -123,6 +126,8 @@ export function OrderEntry({
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [recommend, setRecommend] = useState<number>();
+  const submitted = useRef(false);
+  const [submitError, setSubmitError] = useState("");
   const [dialog, setDialog] = useState<"history" | "success">();
   const matchedOrders = order.phone.trim()
     ? data.orders.filter(
@@ -141,14 +146,19 @@ export function OrderEntry({
   const isDineIn = order.mode === "Dine In";
   const isDelivery = order.mode === "Delivery";
   const detailsComplete = hasOrderDetails(order);
-  const canSubmit = detailsSaved && detailsComplete && cartTotal > 0;
+  const canSubmit =
+    detailsSaved && detailsComplete && (cartTotal > 0 || Boolean(order.schedule && isDineIn));
   const selectable = tables.filter(
     (table) =>
       table.floor === floor &&
-      !data.orders.some((item) => item.table === table.id && item.id !== order.id) &&
+      !data.orders.some(
+        (item) => !item.schedule && item.table === table.id && item.id !== order.id,
+      ) &&
+      canScheduleTable(data, table.id, 1, new Date().toISOString(), order.id) &&
       !data.bookings.some((item) => item.table === table.id && new Date(item.when) >= new Date()),
   );
 
+  // Change the dish quantity within its allowed range and open recommendations on the first add.
   function change(index: number, delta: number) {
     const count = order.items[index] ?? 0;
     if (delta > 0 && count === 0) setRecommend(index);
@@ -159,22 +169,46 @@ export function OrderEntry({
     });
   }
 
+  // Apply customer field edits and require those details to be saved again before final submit.
   function editDetails(update: Partial<Order>) {
     setOrder((current) => ({ ...current, ...update }));
     setDetailsSaved(false);
   }
 
+  // Finalize the current order and retain the order number returned by the register.
   function saveOrder() {
-    if (!canSubmit) return;
-    const saved = {
+    if (!canSubmit || submitted.current) return;
+    if (order.schedule && !order.id && !isUpcomingBooking(order.schedule.when, new Date())) {
+      setSubmitError(
+        "The scheduled time has passed. Return to Schedule Order and choose a future time.",
+      );
+      return;
+    }
+    if (
+      order.schedule &&
+      isDineIn &&
+      !canScheduleTable(
+        data,
+        order.table,
+        order.schedule.people ?? 1,
+        order.schedule.when,
+        order.id,
+      )
+    ) {
+      setSubmitError(
+        "That table is no longer available for this time. Return to schedule details to choose another.",
+      );
+      return;
+    }
+    submitted.current = true;
+    const saved = onSave({
       ...order,
       guest: order.guest.trim(),
       phone: order.phone.trim(),
       email: order.email?.trim(),
       address: isDelivery ? order.address.trim() : "",
       created: order.created || Date.now(),
-    };
-    onSave(saved);
+    });
     setOrder(saved);
     setDialog("success");
   }
@@ -183,7 +217,7 @@ export function OrderEntry({
     <>
       <div
         key={tab}
-        className="@container flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-3 overflow-y-auto overscroll-contain pb-6 max-md:pb-20"
+        className="@container flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-6 max-md:pb-20"
       >
         {tab === "menu" ? (
           <DineInMenu
@@ -194,8 +228,9 @@ export function OrderEntry({
             onBack={() => setTab("details")}
             onReview={() => setTab("details")}
             onNotifications={onNotifications}
-            onSchedule={() => onSchedule(order)}
-            canInvoice={canSubmit}
+            onSubmit={saveOrder}
+            canSubmit={canSubmit}
+            submitError={submitError}
           />
         ) : (
           <>
@@ -203,18 +238,21 @@ export function OrderEntry({
               <div className="flex items-center gap-2 text-[clamp(14px,1vw,18px)]">
                 <Button
                   type="button"
-                  onClick={onBack}
+                  onClick={() => onBack(order)}
+                  aria-label={order.schedule ? "Back to schedule details" : undefined}
                   className="text-cashier-muted hover:text-[#6859cd]"
                 >
-                  {isDineIn ? "Book Table" : "New order"}
+                  {order.schedule ? "Schedule Order" : isDineIn ? "Book Table" : "New order"}
                 </Button>
                 <ChevronRight className="text-cashier-muted" size={19} />
                 <h1 className="font-medium">Generate Order</h1>
               </div>
               <div className="flex items-center justify-end gap-[clamp(10px,1.2vw,20px)]">
-                <p className="flex min-h-[clamp(34px,2.6vw,46px)] items-center rounded-full bg-[var(--cashier-soft)] px-[clamp(14px,1.35vw,30px)] text-[clamp(12px,.8vw,14px)] shadow-md">
-                  Order Number - #{order.id}
-                </p>
+                {order.id > 0 && (
+                  <p className="flex min-h-[clamp(34px,2.6vw,46px)] items-center rounded-full bg-[var(--cashier-soft)] px-[clamp(14px,1.35vw,30px)] text-[clamp(12px,.8vw,14px)] shadow-md">
+                    Order Number - #{order.id}
+                  </p>
+                )}
                 <Button
                   type="button"
                   aria-label="Order notifications"
@@ -233,7 +271,15 @@ export function OrderEntry({
               }}
               className="border-cashier-border bg-cashier-surface mt-[clamp(2px,.45vw,9px)] shrink-0 rounded-[18px] border p-[clamp(14px,1.5vw,24px)] text-[clamp(13px,.92vw,16px)]"
             >
-              <div className="grid gap-x-[clamp(12px,1.5vw,24px)] gap-y-[clamp(12px,1.35vh,20px)] @min-[400px]:grid-cols-2 @min-[650px]:grid-cols-[repeat(2,minmax(0,3fr))_minmax(0,2fr)]">
+              {/* Scheduled delivery puts the contact fields on one line when space allows. */}
+              <div
+                className={[
+                  "grid gap-x-[clamp(12px,1.5vw,24px)] gap-y-[clamp(12px,1.35vh,20px)] @min-[400px]:grid-cols-2 @min-[650px]:grid-cols-[repeat(2,minmax(0,3fr))_minmax(0,2fr)]",
+                  order.schedule && isDelivery && "@min-[900px]:grid-cols-[3fr_3fr_2fr_3fr]",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
                 <Input
                   label="Name"
                   wrapperClassName="min-w-0"
@@ -247,8 +293,7 @@ export function OrderEntry({
                 <Input
                   label="Contact No"
                   wrapperClassName="min-w-0"
-                  variant="order"
-                  className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                  variant="orderMuted"
                   placeholder="Customer’s contact no here"
                   required
                   type="tel"
@@ -256,29 +301,31 @@ export function OrderEntry({
                   value={order.phone}
                   onChange={(event) => editDetails({ phone: event.target.value })}
                 />
-                <label className="min-w-0">
-                  Order Type
-                  <Select
-                    className="mt-1.5"
-                    value={order.mode}
-                    onChange={(event) => {
-                      const mode = event.target.value as OrderMode;
-                      editDetails({ mode, table: mode === "Dine In" ? order.table : 0 });
-                      if (mode === "Dine In" && !order.table) setShowFloor(true);
-                    }}
-                  >
-                    {modes.map((mode) => (
-                      <option key={mode} value={mode}>
-                        {mode}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
+                <Select
+                  label="Order Type"
+                  wrapperClassName="min-w-0"
+                  variant="order"
+                  value={order.mode}
+                  disabled={Boolean(order.schedule)}
+                  onChange={(event) => {
+                    const mode = event.target.value as OrderMode;
+                    editDetails({
+                      mode,
+                      table: mode === "Dine In" ? order.table : 0,
+                    });
+                    if (mode === "Dine In" && !order.table) setShowFloor(true);
+                  }}
+                >
+                  {modes.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode}
+                    </option>
+                  ))}
+                </Select>
                 <Input
                   label="E-mail (Optional)"
                   wrapperClassName="min-w-0"
-                  variant="order"
-                  className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                  variant="orderMuted"
                   placeholder="Customer’s E-mail ID here"
                   type="email"
                   value={order.email ?? ""}
@@ -287,9 +334,12 @@ export function OrderEntry({
                 {isDelivery && (
                   <Input
                     label="Delivery Address"
-                    wrapperClassName="min-w-0 @min-[400px]:col-span-2"
-                    variant="order"
-                    className="placeholder-shown:bg-cashier-raised placeholder-shown:border-transparent"
+                    wrapperClassName={
+                      order.schedule
+                        ? "min-w-0 @min-[400px]:col-span-2 @min-[900px]:col-span-3"
+                        : "min-w-0 @min-[400px]:col-span-2"
+                    }
+                    variant="orderMuted"
                     placeholder="Customer’s Address here"
                     required
                     autoComplete="street-address"
@@ -297,47 +347,45 @@ export function OrderEntry({
                     onChange={(event) => editDetails({ address: event.target.value })}
                   />
                 )}
-                {isDineIn && (
+                {isDineIn && !order.schedule && (
                   <div className="flex min-w-0 flex-wrap gap-3 @min-[400px]:col-span-2">
                     {showFloor && (
-                      <label className="w-[clamp(132px,11.9vw,184px)] max-w-full">
-                        Floor
-                        <Select
-                          className="mt-1.5"
-                          value={floor}
-                          onChange={(event) => {
-                            setFloor(Number(event.target.value));
-                            editDetails({ table: 0 });
-                          }}
-                        >
-                          {floors.map((name, index) => (
-                            <option value={index} key={name}>
-                              {name}
-                            </option>
-                          ))}
-                        </Select>
-                      </label>
-                    )}
-                    <label className="w-[clamp(112px,8.7vw,140px)] max-w-full">
-                      Table No
                       <Select
-                        required
-                        className="mt-1.5"
-                        value={order.table || ""}
-                        onChange={(event) => editDetails({ table: Number(event.target.value) })}
+                        label="Floor"
+                        wrapperClassName="w-[clamp(168px,11.9vw,184px)] max-w-full"
+                        variant="order"
+                        value={floor}
+                        onChange={(event) => {
+                          setFloor(Number(event.target.value));
+                          editDetails({ table: 0 });
+                        }}
                       >
-                        <option value="">Select table</option>
-                        {Boolean(order.table) &&
-                          !selectable.some((table) => table.id === order.table) && (
-                            <option value={order.table}>{order.table}</option>
-                          )}
-                        {selectable.map(({ id }) => (
-                          <option value={id} key={id}>
-                            {id}
+                        {floors.map((name, index) => (
+                          <option value={index} key={name}>
+                            {name}
                           </option>
                         ))}
                       </Select>
-                    </label>
+                    )}
+                    <Select
+                      label="Table No"
+                      wrapperClassName="w-[clamp(168px,11.9vw,184px)] max-w-full"
+                      variant="order"
+                      required
+                      value={order.table || ""}
+                      onChange={(event) => editDetails({ table: Number(event.target.value) })}
+                    >
+                      <option value="">Select table</option>
+                      {Boolean(order.table) &&
+                        !selectable.some((table) => table.id === order.table) && (
+                          <option value={order.table}>{order.table}</option>
+                        )}
+                      {selectable.map(({ id }) => (
+                        <option value={id} key={id}>
+                          {id}
+                        </option>
+                      ))}
+                    </Select>
                   </div>
                 )}
               </div>
@@ -347,7 +395,8 @@ export function OrderEntry({
                   onClick={() => setDialog("history")}
                   disabled={!order.phone.trim()}
                   variant="outline"
-                  className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
+                  size="order"
+                  className="min-w-[clamp(142px,13vw,220px)]"
                 >
                   View Previous Orders
                 </Button>
@@ -355,7 +404,8 @@ export function OrderEntry({
                   type="submit"
                   disabled={detailsSaved || !detailsComplete}
                   variant="primary"
-                  className={`${pill} min-w-[clamp(82px,7vw,128px)]`}
+                  size="order"
+                  className="min-w-[clamp(82px,7vw,128px)]"
                 >
                   {detailsSaved ? "Saved" : "Save"}
                 </Button>
@@ -370,12 +420,18 @@ export function OrderEntry({
                 )}
               </div>
             </form>
+            {order.schedule && isDineIn && (
+              <p className="bg-cashier-warm rounded-lg px-3 py-2">
+                Table {order.table} · {order.schedule.people} guests
+              </p>
+            )}
             <div className="relative mt-[clamp(4px,1.5vh,22px)] flex shrink-0 flex-wrap gap-[clamp(8px,1.3vw,22px)]">
               <Button
                 type="button"
                 onClick={() => setTab("menu")}
                 variant="accent"
-                className={`${pill} min-w-[clamp(98px,10vw,168px)] shadow-md`}
+                size="order"
+                className="min-w-[clamp(98px,10vw,168px)] shadow-md"
               >
                 Add Item
               </Button>
@@ -383,11 +439,10 @@ export function OrderEntry({
                 <label className="bg-cashier-warm flex min-h-[clamp(40px,3vw,48px)] items-center gap-3 rounded-full border border-[var(--cashier-primary)] px-[clamp(14px,1.1vw,24px)] py-2.5">
                   <Search size={18} className="text-cashier-muted shrink-0" />
                   <Input
-                    variant="bare"
+                    variant="search"
                     type="search"
                     aria-label="Search for items"
                     placeholder="Search for items"
-                    className="min-w-0 flex-1 bg-transparent text-[clamp(13px,.95vw,16px)] outline-none placeholder:text-[clamp(12px,.83vw,14px)]"
                     value={query}
                     onFocus={() => setSearchOpen(true)}
                     onKeyDown={(event) => {
@@ -400,7 +455,7 @@ export function OrderEntry({
                   />
                 </label>
                 {searchOpen && query.trim() && (
-                  <div className="border-cashier-border bg-cashier-raised absolute z-10 mt-2 max-h-[min(42vh,440px)] w-full [scrollbar-width:none] overflow-y-auto rounded-[18px] border p-2 shadow-lg [&::-webkit-scrollbar]:hidden">
+                  <div className="border-cashier-border bg-cashier-raised absolute z-10 mt-2 max-h-[min(42vh,440px)] w-full overflow-y-auto rounded-[18px] border p-2 shadow-lg">
                     {matchingItems.map(({ name, index }) => {
                       const count = order.items[index] ?? 0;
                       const dish = dineInDishes[index - dineInMenuOffset];
@@ -440,23 +495,32 @@ export function OrderEntry({
             <div className="mt-[clamp(4px,1vh,14px)] shrink-0">
               <OrderCart order={order} change={change} editItem={setRecommend} />
             </div>
+            {submitError && (
+              <p role="alert" className="text-red-700">
+                {submitError}
+              </p>
+            )}
             <footer className="flex shrink-0 flex-wrap gap-[clamp(10px,1.6vw,26px)] pt-[clamp(8px,1.2vh,18px)]">
-              <InvoiceDownload
-                order={order}
-                disabled={!canSubmit}
-                variant="outline"
-                className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
-              >
-                Generate Invoice
-              </InvoiceDownload>
+              {!order.schedule && (
+                <InvoiceDownload
+                  order={order}
+                  disabled={!canSubmit}
+                  variant="outline"
+                  size="order"
+                  className="min-w-[clamp(142px,13vw,220px)]"
+                >
+                  Generate Invoice
+                </InvoiceDownload>
+              )}
               <Button
                 type="button"
                 disabled={!canSubmit}
                 variant="primary"
-                className={`${pill} min-w-[clamp(142px,13vw,220px)]`}
+                size="order"
+                className="min-w-[clamp(142px,13vw,220px)]"
                 onClick={saveOrder}
               >
-                Send To Kitchen
+                {order.schedule ? "Schedule Order" : "Send To Kitchen"}
               </Button>
             </footer>
           </>
@@ -491,7 +555,11 @@ export function OrderEntry({
         </Modal>
       )}
       {dialog === "success" && (
-        <SuccessDialog orderId={order.id} onHome={onHome} onOrders={() => onOrders(order)} />
+        <SuccessDialog
+          order={order}
+          onHome={onHome}
+          onPrimary={order.schedule ? onScheduleNew : () => onOrders(order)}
+        />
       )}
     </>
   );
@@ -499,21 +567,32 @@ export function OrderEntry({
 
 // Shows order confirmation with the existing two follow-up actions.
 
-function SuccessDialog({
-  orderId,
-  onOrders,
+// Show the assigned number, the next action for this order type and the invoice download.
+export function SuccessDialog({
+  order,
+  onPrimary,
   onHome,
 }: {
-  orderId: number;
-  onOrders: () => void;
+  order: Order;
+  onPrimary: () => void;
   onHome: () => void;
 }) {
   return (
     <Dialog
-      onDismiss={onHome}
+      onDismiss={order.schedule ? onPrimary : onHome}
       titleId="dine-success-title"
-      className="bg-cashier-surface text-cashier-text m-auto max-h-[calc(100dvh-24px)] w-[min(380px,calc(100vw-24px))] overflow-y-auto rounded-[clamp(16px,1.1vw,22px)] px-[clamp(20px,2.4vw,38px)] pt-[clamp(20px,2.5vw,38px)] pb-[clamp(20px,2.4vw,36px)] text-center backdrop:bg-black/50"
+      className="bg-cashier-surface text-cashier-text relative m-auto max-h-[calc(100dvh-24px)] w-[min(clamp(340px,27vw,550px),calc(100vw-24px))] overflow-y-auto rounded-[clamp(16px,1.1vw,22px)] px-[clamp(24px,2.7vw,58px)] pt-[clamp(24px,2.75vw,56px)] pb-[clamp(20px,2.4vw,44px)] text-center backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
     >
+      {order.schedule && (
+        <Button
+          type="button"
+          aria-label="Close confirmation"
+          onClick={onPrimary}
+          className="bg-cashier-raised text-cashier-muted absolute top-4 right-4 grid size-8 place-items-center rounded-full"
+        >
+          <X aria-hidden="true" size={17} />
+        </Button>
+      )}
       <span
         aria-hidden="true"
         className="mx-auto grid size-[clamp(64px,5vw,84px)] place-items-center rounded-full bg-[#95d82b] p-1.5 text-white ring-[clamp(3px,.26vw,5px)] ring-[#95d82b] ring-inset"
@@ -524,23 +603,21 @@ function SuccessDialog({
       </span>
       <h2
         id="dine-success-title"
-        className="mt-[clamp(12px,1vw,18px)] text-[clamp(21px,1.5vw,26px)] leading-[1.45] font-semibold"
+        className="mx-auto mt-[clamp(12px,1.2vw,26px)] max-w-[16ch] text-[clamp(21px,1.65vw,34px)] leading-[1.42] font-semibold"
       >
-        Order Generated
-        <br />
-        Successfully!
+        {order.schedule ? "Order scheduled successfully!" : "Order generated successfully!"}
       </h2>
       <p className="text-cashier-muted mt-[clamp(8px,.8vw,12px)] text-[clamp(13px,.95vw,16px)]">
-        Order #{orderId} was saved in this cashier demo.
+        Order #{order.id} was saved in this cashier demo.
       </p>
       <div className="mt-[clamp(14px,1.4vw,23px)] grid gap-[clamp(8px,.8vw,13px)] text-[clamp(14px,.95vw,16px)] font-medium">
         <Button
           type="button"
-          onClick={onOrders}
+          onClick={onPrimary}
           variant="primary"
           className="min-h-[clamp(40px,3vw,48px)]"
         >
-          Go To Orders
+          {order.schedule ? "Schedule New Order" : "Go To Orders"}
         </Button>
         <Button
           type="button"
@@ -550,6 +627,11 @@ function SuccessDialog({
         >
           Go To Homepage
         </Button>
+        {order.items.some((quantity) => quantity > 0) && (
+          <InvoiceDownload order={order} variant="link" size="sm">
+            Download Invoice PDF
+          </InvoiceDownload>
+        )}
       </div>
     </Dialog>
   );

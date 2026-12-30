@@ -1,11 +1,7 @@
-/**
- * Route: /billing/[orderId]  -  Billing + split payment.
- * Routing only: the actual screen lives in src/modules/billing/BillScreen.tsx
- */
+// Shares the placeholder screen for this route.
 import { FeaturePlaceholder } from "@/components/features/FeaturePlaceholder";
 
-export default async function Page({ params }: { params: Promise<{ orderId: string }> }) {
-  const { orderId } = await params; // Next.js 16: params is a Promise
-  void orderId; // TODO: pass to the screen / fetch data
+// Render this route's heading through the shared placeholder.
+export default function Page() {
   return <FeaturePlaceholder title="Bill" description="Billing + split payment" />;
 }

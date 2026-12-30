@@ -123,6 +123,7 @@ const icons = {
     </svg>
   ),
 } as const;
+// Choose the requested SVG from the shared Cashier icon set.
 export function HomeIcon({
   name,
   className = "",

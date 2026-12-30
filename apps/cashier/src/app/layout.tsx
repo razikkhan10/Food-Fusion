@@ -11,6 +11,7 @@ import "@/app/globals.css";
 
 export const metadata = { title: "Food Fusion - Cashier" };
 
+// Load global styles and wrap the root route in the shared Cashier providers.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const tenant = (await headers()).get("x-tenant");
   // Login page has no tenant yet -> Food Fusion default branding.

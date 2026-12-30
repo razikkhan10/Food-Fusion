@@ -9,6 +9,7 @@ import type { StaticImageData } from "next/image";
 
 // Provides the shared surface for cards and sections.
 
+// Render a standard section or article and pass through the screen's content and HTML props.
 export function Card({
   as: Tag = "section",
   className,
@@ -64,6 +65,7 @@ type ModalProps = {
   className?: string;
 };
 
+// Add the standard heading and close action to the shared dialog shell.
 export function Modal({ title, close, children, className = defaultClassName }: ModalProps) {
   return (
     <Dialog title={title} onDismiss={close} className={className}>
@@ -86,6 +88,7 @@ export function Modal({ title, close, children, className = defaultClassName }: 
 
 // Shapes imported image artwork for reuse without copying asset imports.
 
+// Render reusable Cashier artwork from an imported asset with the caller's label and classes.
 export function Art({
   image,
   className = "",

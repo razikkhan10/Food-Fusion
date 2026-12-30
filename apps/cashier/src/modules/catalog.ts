@@ -48,6 +48,7 @@ type Category = (typeof categories)[number]["name"];
 type DishArtwork = {
   photo: StaticImageData;
   category: Category;
+  description?: string;
   featured?: boolean;
   unavailable?: boolean;
   nonVeg?: boolean;
@@ -62,29 +63,80 @@ export const baseMenuArtwork: Record<string, DishArtwork> = {
   "Lemon Soda": { photo: lemonSoda, category: "Drinks" },
 };
 
-export const dineInDishes: readonly (DishArtwork & { name: string; price: number })[] = [
-  { name: "Cheese Balls", photo: cheeseBalls, price: 180, category: "Starters", featured: true },
-  { name: "Veg Pizza", photo: pizza, price: 180, category: "Starters", featured: true },
+export const dineInDishes: readonly (DishArtwork & {
+  name: string;
+  price: number;
+})[] = [
+  {
+    name: "Cheese Balls",
+    description: "Crisp bites with a warm cheese centre, served with a dipping sauce.",
+    photo: cheeseBalls,
+    price: 180,
+    category: "Starters",
+    featured: true,
+  },
+  {
+    name: "Veg Pizza",
+    description: "Vegetarian pizza topped with vegetables, melted cheese and a tomato base.",
+    photo: pizza,
+    price: 180,
+    category: "Starters",
+    featured: true,
+  },
   {
     name: "Grilled Sandwiches",
+    description: "Golden grilled bread with a vegetable and cheese filling.",
     photo: sandwich,
     price: 180,
     category: "Starters",
     unavailable: true,
   },
-  { name: "Honey Chilli Potato", photo: potato, price: 180, category: "Starters" },
-  { name: "Chinese Fried Rice", photo: rice, price: 180, category: "Chinese", featured: true },
+  {
+    name: "Honey Chilli Potato",
+    photo: potato,
+    price: 180,
+    category: "Starters",
+  },
+  {
+    name: "Chinese Fried Rice",
+    photo: rice,
+    price: 180,
+    category: "Chinese",
+    featured: true,
+  },
   { name: "French Fries", photo: fries, price: 180, category: "Starters" },
   { name: "Vegetable Soup", photo: soup, price: 180, category: "Starters" },
-  { name: "Margherita Pizza", photo: margherita, price: 180, category: "Starters" },
+  {
+    name: "Margherita Pizza",
+    photo: margherita,
+    price: 180,
+    category: "Starters",
+  },
   { name: "Cheese Burger", photo: burger, price: 180, category: "Starters" },
   { name: "Naan", photo: breads, price: 65, category: "Breads" },
-  { name: "Paneer Lababdar", photo: paneer, price: 250, category: "Paneer", featured: true },
+  {
+    name: "Paneer Lababdar",
+    photo: paneer,
+    price: 250,
+    category: "Paneer",
+    featured: true,
+  },
   { name: "Veg Thali", photo: thali, price: 320, category: "Thali" },
-  { name: "Chocolate Dessert", photo: desserts, price: 160, category: "Desserts" },
+  {
+    name: "Chocolate Dessert",
+    photo: desserts,
+    price: 160,
+    category: "Desserts",
+  },
   { name: "Gulab Jamun", photo: gulabJamun, price: 80, category: "Desserts" },
   { name: "Palak Paneer", photo: palakPaneer, price: 230, category: "Paneer" },
-  { name: "Chole Bhature", photo: choleBhature, price: 180, category: "Thali", featured: true },
+  {
+    name: "Chole Bhature",
+    photo: choleBhature,
+    price: 180,
+    category: "Thali",
+    featured: true,
+  },
   { name: "Mango Lassi", photo: mangoLassi, price: 115, category: "Drinks" },
   {
     name: "Chicken Biryani",
@@ -95,10 +147,32 @@ export const dineInDishes: readonly (DishArtwork & { name: string; price: number
     nonVeg: true,
   },
   { name: "Fried Momos", photo: friedMomos, price: 150, category: "Chinese" },
-  { name: "Chocolate Brownie", photo: brownie, price: 140, category: "Desserts" },
-  { name: "Pav Bhaji", photo: pavBhaji, price: 155, category: "Starters", featured: true },
-  { name: "Idli Sambar", photo: idliSambar, price: 100, category: "South Indian" },
-  { name: "Chicken Tikka", photo: chickenTikka, price: 270, category: "Non Veg", nonVeg: true },
+  {
+    name: "Chocolate Brownie",
+    photo: brownie,
+    price: 140,
+    category: "Desserts",
+  },
+  {
+    name: "Pav Bhaji",
+    photo: pavBhaji,
+    price: 155,
+    category: "Starters",
+    featured: true,
+  },
+  {
+    name: "Idli Sambar",
+    photo: idliSambar,
+    price: 100,
+    category: "South Indian",
+  },
+  {
+    name: "Chicken Tikka",
+    photo: chickenTikka,
+    price: 270,
+    category: "Non Veg",
+    nonVeg: true,
+  },
 ];
 
 export const recommendations = [

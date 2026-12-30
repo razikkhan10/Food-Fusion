@@ -1,9 +1,4 @@
-/**
- * sw.ts - service worker (Serwist) for the Cashier app.
- * Caches the app shell (pages, JS, CSS) so the app OPENS offline. Orders created offline are
- * queued in IndexedDB by @ff/offline and synced when the connection returns.
- * Only active in a production build. Follow the Serwist docs for your bundler (Turbopack/webpack).
- */
+// Defines app-shell caching for Serwist builds. Cashier demo orders use tab session storage.
 import { defaultCache } from "@serwist/next/worker";
 import { Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";
 

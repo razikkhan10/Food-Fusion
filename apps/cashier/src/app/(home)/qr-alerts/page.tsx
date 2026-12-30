@@ -1,9 +1,7 @@
-/**
- * Route: /qr-alerts  -  Alerts from customer QR orders.
- * Routing only: the actual screen lives in src/modules/qr-alerts/QrAlertsScreen.tsx
- */
+// Shares the placeholder screen for this route.
 import { FeaturePlaceholder } from "@/components/features/FeaturePlaceholder";
 
+// Render this route's heading through the shared placeholder.
 export default function Page() {
   return <FeaturePlaceholder title="Qr Alerts" description="Alerts from customer QR orders" />;
 }

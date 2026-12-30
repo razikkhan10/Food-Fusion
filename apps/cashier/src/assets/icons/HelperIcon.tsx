@@ -1,5 +1,6 @@
 // Provides the branded assistant artwork.
 /** Foreground artwork only. The parent button owns the colour, size and interaction. */
+// Draw the helper icon using the caller's inherited icon color.
 export function HelperIcon() {
   return (
     <svg

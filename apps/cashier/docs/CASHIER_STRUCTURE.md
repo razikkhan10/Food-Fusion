@@ -7,7 +7,7 @@ This app runs on port 3004 in the razikkhan10/Food-Fusion monorepo. It reuses th
 | Path under apps/cashier | Responsibility                                                                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------- |
 | src/app                 | Next.js routes, root layout and globals.css. The (home) group shares a layout without adding a URL segment. |
-| src/components/ui       | Controls.tsx exports Button, Input and Select. Surfaces.tsx exports Card, Dialog and Art.                   |
+| src/components/ui       | Controls.tsx exports Button, Input, Select and CalendarField. Surfaces.tsx exports Card, Dialog and Art.    |
 | src/components/layout   | AppProviders.tsx and Navigation.tsx, which holds the sidebar, header and tabs.                              |
 | src/components/features | Screens and related parts. Tables.tsx shares table cards and OrderCards.tsx shares order views.             |
 | src/hooks               | useHome.ts handles the draft, register, table selection, bookings and browser session storage.              |
@@ -32,9 +32,10 @@ Lucide icons are imported from the installed library. App-install icons are serv
 | /home                              | Home uses the sidebar, header, content, order panel, dialogs and AI helper. An order query parameter reopens a saved demo order. |
 | /menu                              | Home opens DineInMenu with the catalog, filters and OrderCart.                                                                   |
 | /tables                            | Home renders TablesBoard with table statuses, search and table actions.                                                          |
+| /schedule                          | Home opens ScheduleScreen for Dine In, Delivery and Pick up. OrderEntry and the existing menu handle cart review.                |
 | /pos                               | Legacy POS URL redirects to /home.                                                                                               |
 | /orders, /reservations, /qr-alerts | Placeholder routes share one header component. The Home panel and dialogs still handle local demo orders and reservations.       |
-| /billing/[orderId]                 | Billing placeholder. Download demo invoices from Generate Order or saved order details.                                          |
+| /billing/[orderId]                 | Billing placeholder. Download demo invoices from order confirmation or saved order details.                                      |
 | /forbidden, /suspended             | Existing role and subscription destinations.                                                                                     |
 
 ### Generate Order
@@ -42,18 +43,24 @@ Lucide icons are imported from the installed library. App-install icons are serv
 1. From Home, select **Delivery**, then **Create New Order**. From the Tables order panel, choose **Create New Order** and then **Delivery** from **Order Type**.
 2. Enter customer name, contact number and delivery address. Email is optional. Select **Save** to confirm the details.
 3. Use **Search for items** or **Add Item** to open the menu. Adjust quantities and save notes or add-ons. Use **Review Cart** to return to the form.
-4. Select **Generate Invoice** for the PDF or **Send To Kitchen** to save and confirm the local demo order. **Go To Orders** opens the saved order in the Home order panel.
+4. Select **Send To Kitchen** to save the local demo order and assign its number. Download the invoice from confirmation or saved order details. **Go To Orders** opens the saved order in the Home order panel.
 
-`OrderEntry.tsx` keeps the draft when switching between the form and menu. Dine In requires a table, Take Away requires customer and contact details, and Delivery also requires an address. The menu cart and saved order details show the delivery address. `OrderCart.tsx` and `InvoiceDownload.tsx` serve all three order types. Kitchen dispatch and payments remain demo actions.
+`OrderEntry.tsx` keeps the draft when switching between the form and menu. Dine In requires a table, Take Away requires customer and contact details, and Delivery also requires an address. The menu cart and saved order details show the delivery address. `OrderCards.tsx` provides the cart and invoice action for all three order types. Kitchen dispatch and payments remain demo actions.
+
+### Scheduled orders
+
+The Schedule screen collects a future date and time. Dine In requires a table with enough seats and allows booking with or without items. Delivery requires an address, while Delivery and Pick up both record a payment preference. A two-hour seating window prevents overlapping table reservations. OrderEntry keeps the draft through menu browsing and cart review. The **Schedule Order** action assigns the number and stores the order in the current tab. **Ongoing** orders move to **Completed** when marked complete.
 
 ### Reserve a table
 
-Open the right panel on Tables and select **Schedule New Order**. Enter a future date and time, choose a table in **Assigned table**, and save. The table shows **Reserved** when it has an upcoming booking and no open order. The panel marks old entries as **Past booking** so they can still be edited or removed.
+Open the right panel on Tables and select **Reserve a Table**. Enter a future date and time, choose a table in **Assigned table**, and save. A table shows **Reserved** for an upcoming reservation or scheduled Dine In order when there is no open walk-in order for that table. The panel marks old entries as **Past booking** so they can still be edited or removed.
 
 ## Shared components
 
-- Button accepts variant, size, icon, fullWidth, native button props and className. Shared colors and base dimensions are defined in globals.css.
-- Input accepts label, error, variant and native input props. Booking and order forms pass their own labels and validation.
+The top-level Cashier stylesheet hides scrollbar tracks while keeping scrolling available. CalendarField opens a reusable calendar with month navigation and future-date selection. The Schedule form and menu cart use the same controls as the existing screens.
+
+- Button accepts variant, size, icon, iconPosition, fullWidth, native button props and className. Shared colors and base dimensions are defined in globals.css.
+- Input accepts label, error, variant, controlSize and native input props. Booking and order forms pass their own labels and validation.
 - TableCard accepts table number, status, guest and a click handler. The Tables board, Home booking view and quick picker render it. TableSection groups the cards by capacity.
 - Card accepts section or article semantics and normal HTML props.
 - Dialog shares focus and Escape behavior. Modal adds a standard title bar and close button.

@@ -1,4 +1,5 @@
 /** forbidden/page.tsx - proxy.ts redirects here when the logged-in role does not belong to this app. */
+// Show the access status screen when the current role cannot open Cashier.
 export default function Forbidden() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-2 p-6 text-center">

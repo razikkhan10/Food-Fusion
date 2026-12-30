@@ -11,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "@ff/ui";
 
+// Set the Cashier theme and provide the workspace context used by the app.
 export function Providers({
   children,
   defaultTheme,
@@ -20,7 +21,10 @@ export function Providers({
 }) {
   // useState so the client is created once per browser session, not on every render.
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, retry: 1 } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 5_000, retry: 1 } },
+      }),
   );
   return (
     <QueryClientProvider client={client}>

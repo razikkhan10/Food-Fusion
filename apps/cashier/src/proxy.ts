@@ -20,11 +20,13 @@ const LOCAL_UI_ROUTES = new Set([
   "/tables",
   "/orders",
   "/reservations",
+  "/schedule",
   "/billing",
   "/pos",
   "/qr-alerts",
 ]);
 
+// Limit the demo entry point to allowed routes on a local development host.
 function isLocalFrontendDemo(req: NextRequest) {
   const { hostname, pathname } = req.nextUrl;
   return (
@@ -35,6 +37,7 @@ function isLocalFrontendDemo(req: NextRequest) {
   );
 }
 
+// Validate the existing Cashier session and route users by role and subscription status.
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();

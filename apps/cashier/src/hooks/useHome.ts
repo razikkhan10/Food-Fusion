@@ -17,6 +17,7 @@ const key = "food-fusion:cashier:home-demo:v1";
 type HomeSession = { data: Data; storageError: boolean };
 const serverSession: HomeSession = { data: initial, storageError: false };
 
+// Move sample bookings to future dates for a fresh demo tab.
 function freshData(): Data {
   const today = new Date();
   return {
@@ -37,13 +38,19 @@ function freshData(): Data {
   };
 }
 
+// Read saved orders, bookings and the next number from this tab. Use sample data if storage cannot be read.
 function loadSession(): HomeSession {
   if (typeof window === "undefined") return serverSession;
   try {
     const saved = window.sessionStorage.getItem(key);
     if (!saved) return { data: freshData(), storageError: false };
     const data: Data = JSON.parse(saved);
-    if (Array.isArray(data.orders) && Array.isArray(data.bookings) && Number.isInteger(data.next)) {
+    if (
+      Array.isArray(data.orders) &&
+      Array.isArray(data.bookings) &&
+      Number.isSafeInteger(data.next) &&
+      data.next > 0
+    ) {
       return { data, storageError: false };
     }
   } catch {
@@ -57,6 +64,7 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
+// Keep register data and dashboard actions together so screens read the same order and table state.
 export function useHome(selectedOrderId?: number) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [session, setSession] = useState(loadSession);
@@ -77,6 +85,7 @@ export function useHome(selectedOrderId?: number) {
     [cancel, remove] = useState<Booking>();
   const [dialog, popup] = useState(""),
     [available, onlyFree] = useState(false);
+  // Write the register snapshot and keep the UI usable if the browser blocks session storage.
   function save(next: Data) {
     try {
       sessionStorage.setItem(key, JSON.stringify(next));
@@ -85,6 +94,7 @@ export function useHome(selectedOrderId?: number) {
       setSession({ data: next, storageError: true });
     }
   }
+  // Clear temporary panel, search and dialog selections when the cashier changes views.
   function reset() {
     open(false);
     chat(false);
@@ -95,11 +105,13 @@ export function useHome(selectedOrderId?: number) {
     drawer(false);
     popup("");
   }
+  // Return to the order summary for the selected order type.
   function home(m: Order["mode"] = "Dine In") {
     reset();
     setBoard(false);
     setMode(m);
   }
+  // Open the floor picker on Ground Floor. Optionally show only available tables.
   function book(free = false) {
     reset();
     setMode("Dine In");
@@ -107,32 +119,33 @@ export function useHome(selectedOrderId?: number) {
     onlyFree(free);
     setFloor(0);
   }
+  // Start a blank order draft for the chosen type or table.
   function create(table = 0, orderMode = mode) {
-    edit(newOrder(data.next, table, orderMode));
+    edit(newOrder(table, orderMode));
   }
+  // Open order entry directly for off-premise service and ask for a table for Dine In.
   function start() {
     if (mode !== "Dine In") create();
     else if (!board) book();
     else popup("Choose a table");
   }
+  // Select a saved order and open its details in the right panel.
   function view(o: Order) {
     choose(o.id);
     open(true);
     chat(false);
     popup("");
   }
+  // Handle dashboard actions that stay on the current page.
   function navigate(name: string) {
     drawer(false);
     if (name === "Home") home();
     else if (name === "Tables") book();
-    else if (name === "Schedule") {
-      choose(undefined);
-      open(true);
-      chat(false);
-    } else popup(name);
+    else popup(name);
   }
   const filtered = data.orders.filter(
     (o) =>
+      !o.schedule &&
       o.mode === mode &&
       (label(o) + " " + o.guest + " " + o.id).toLowerCase().includes(q.toLowerCase()),
   );
@@ -143,17 +156,21 @@ export function useHome(selectedOrderId?: number) {
       (!available || table.status === "Available") &&
       matchesTable(table, q),
   );
+  // Use table status to open an existing order, edit a booking or create a new order.
   function openTable(table: TableView) {
     if (table.order) view(table.order);
     else if (table.reservation) schedule(table.reservation);
+    else if (table.scheduledOrder) view(table.scheduledOrder);
     else create(table.id);
   }
   const selectedOrder = data.orders.find((o) => o.id === selected);
+  // Clear the search and switch floors on the table board or order types on Home.
   function selectTab(index: number) {
     search("");
     if (board) setFloor(index);
     else home(modes[index]);
   }
+  // Translate the right-panel counters into a table filter or a reservation dialog.
   function filterPanel(name: string) {
     if (name === "Available Tables") book(true);
     else if (name === "Active Tables") home();

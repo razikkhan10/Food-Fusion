@@ -11,9 +11,11 @@ const NAV: NavItem[] = [
   { href: "/menu", label: "Menu" },
   { href: "/orders", label: "Orders" },
   { href: "/reservations", label: "Reservations" },
+  { href: "/schedule", label: "Schedule" },
   { href: "/qr-alerts", label: "Qr Alerts" },
 ];
 
+// Apply the shared workspace layout to routes in the Cashier home group.
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div data-cashier-shell className="contents">

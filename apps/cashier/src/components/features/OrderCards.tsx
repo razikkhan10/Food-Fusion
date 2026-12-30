@@ -10,6 +10,7 @@ import { useState, type ReactNode } from "react";
 
 // Reuses quantity controls and renders the order draft or compact cart.
 
+// Use the same plus and minus controls in the menu, search results and order review.
 export function Quantity({
   index,
   count,
@@ -44,6 +45,7 @@ export function Quantity({
   );
 }
 
+// Render the same cart as a full order table or a compact panel using parent callbacks.
 export function OrderCart({
   order,
   change,
@@ -163,6 +165,7 @@ export function OrderCart({
 
 // Shows a saved order and offers its receipt as a PDF.
 
+// Show the saved order's customer, fulfilment, items and invoice action.
 export function OrderDetails({ order, onOpen }: { order: Order; onOpen?: () => void }) {
   return (
     <div className="space-y-2 text-xs leading-5">
@@ -179,6 +182,31 @@ export function OrderDetails({ order, onOpen }: { order: Order; onOpen?: () => v
         {order.guest} {order.phone}
       </p>
       {order.address && <p>{order.address}</p>}
+      {order.schedule && (
+        <div>
+          <p>
+            {order.mode === "Dine In"
+              ? "Reservation"
+              : order.mode === "Delivery"
+                ? "Delivery"
+                : "Pick up"}{" "}
+            on{" "}
+            {new Date(order.schedule.when).toLocaleString("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </p>
+          {order.schedule.people && <p>Party size · {order.schedule.people} guests</p>}
+          {order.schedule.payment && (
+            <p>
+              Payment method ·{" "}
+              {order.schedule.payment === "Cash" && order.mode === "Delivery"
+                ? "Cash on Delivery"
+                : order.schedule.payment}
+            </p>
+          )}
+        </div>
+      )}
       <p>
         Order No. #{order.id} ·{" "}
         {new Date(order.created).toLocaleTimeString([], {
@@ -215,23 +243,28 @@ export function OrderDetails({ order, onOpen }: { order: Order; onOpen?: () => v
 
 // Formats order data for the shared receipt PDF generator.
 
+// Only enable the receipt action for a numbered order and load the PDF renderer on demand.
 export function InvoiceDownload({
   order,
   children,
   className,
+  size,
   variant = "outline",
   disabled = false,
 }: {
   order: Order;
   children: ReactNode;
   className?: string;
+  size?: ButtonProps["size"];
   variant?: ButtonProps["variant"];
   disabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
+  // Convert cart quantities and extras to receipt rows and report any PDF error to the cashier.
   async function download() {
+    if (!order.id) return;
     setBusy(true);
     setError(false);
     try {
@@ -254,7 +287,7 @@ export function InvoiceDownload({
         customer: order.guest.trim(),
         table: order.mode === "Dine In" ? order.table : 0,
         service: order.mode,
-        paymentStatus: order.created ? "Payment pending" : "Draft order | Payment pending",
+        paymentStatus: "Payment pending",
         items,
       });
     } catch {
@@ -268,8 +301,10 @@ export function InvoiceDownload({
     <>
       <Button
         variant={variant}
+        size={size}
         type="button"
-        disabled={disabled || busy}
+        disabled={!order.id || !order.items.some((quantity) => quantity > 0) || disabled || busy}
+        title={!order.id ? "Submit the order before generating an invoice" : undefined}
         className={className}
         onClick={download}
       >

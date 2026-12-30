@@ -2,12 +2,19 @@
 import { useTheme } from "next-themes";
 import { Button, Select, Input } from "@/components/ui/Controls";
 import { TableCard } from "@/components/features/Tables";
-import { initial, label, modes, isUpcomingBooking, tables } from "@/modules/orderModel";
+import {
+  canScheduleTable,
+  initial,
+  label,
+  modes,
+  isUpcomingBooking,
+  tables,
+} from "@/modules/orderModel";
 import { Modal } from "@/components/ui/Surfaces";
 import { OrderDetails } from "@/components/features/OrderCards";
 import type { HomeController } from "@/hooks/useHome";
 import { useState } from "react";
-import type { Booking } from "@/types/home";
+import type { Booking, Data } from "@/types/home";
 
 // Composes register-specific dialogs from the shared modal shell.
 
@@ -33,6 +40,7 @@ type Props = Pick<
   | "create"
   | "view"
 >;
+// Compose order, reservation and settings dialogs from shared modal and field controls.
 export function HomeDialogs({
   tableCards,
   data,
@@ -79,6 +87,7 @@ export function HomeDialogs({
       {booking && (
         <BookingForm
           booking={booking}
+          data={data}
           close={() => schedule(undefined)}
           save={(b) => {
             save({
@@ -194,9 +203,9 @@ export function HomeDialogs({
           {dialog === "Settings" && (
             <div className="grid gap-4">
               <div className="grid gap-2">
-                <label htmlFor="cashier-theme">Theme</label>
                 <Select
                   id="cashier-theme"
+                  label="Theme"
                   value={theme || "light"}
                   onChange={(event) => setTheme(event.target.value)}
                 >
@@ -242,19 +251,22 @@ export function HomeDialogs({
 
 // Collects booking details with the shared form controls.
 
+// Create or edit a table reservation and validate its date, party size and table.
 function BookingForm({
   booking,
+  data,
   save,
   close,
 }: {
   booking: Booking;
+  data: Data;
   save: (b: Booking) => void;
   close: () => void;
 }) {
   const [dateError, setDateError] = useState("");
 
   return (
-    <Modal title={booking.id ? "Edit booking" : "Schedule New Order"} close={close}>
+    <Modal title={booking.id ? "Edit booking" : "Reserve a Table"} close={close}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -265,13 +277,27 @@ function BookingForm({
             setDateError("Choose a future date and time to schedule this booking.");
             return;
           }
+          const people = Number(f.get("people"));
+          const table = Number(f.get("table")) || undefined;
+          if (
+            table &&
+            !canScheduleTable(
+              { ...data, bookings: data.bookings.filter((item) => item.id !== booking.id) },
+              table,
+              people,
+              when,
+            )
+          ) {
+            setDateError("This table is unavailable or too small for the party.");
+            return;
+          }
           save({
             id: booking.id || Date.now(),
             guest: String(f.get("guest")).trim(),
             phone: String(f.get("phone")),
             when,
-            people: Number(f.get("people")),
-            table: Number(f.get("table")) || undefined,
+            people,
+            table,
           });
         }}
       >
@@ -312,27 +338,25 @@ function BookingForm({
           name="people"
           required
         />
-        <label className="block">
-          Assigned table (optional)
-          <Select
-            name="table"
-            defaultValue={booking.table ?? ""}
-            aria-describedby="booking-table-hint"
-          >
-            <option value="">No table assigned</option>
-            {[...tables]
-              .sort((a, b) => a.id - b.id)
-              .map((table) => (
-                <option key={table.id} value={table.id}>
-                  Table {table.id} · {table.seats} seats
-                </option>
-              ))}
-          </Select>
-        </label>
+        <Select
+          label="Assigned table (optional)"
+          name="table"
+          defaultValue={booking.table ?? ""}
+          aria-describedby="booking-table-hint"
+        >
+          <option value="">No table assigned</option>
+          {[...tables]
+            .sort((a, b) => a.id - b.id)
+            .map((table) => (
+              <option key={table.id} value={table.id}>
+                Table {table.id} · {table.seats} seats
+              </option>
+            ))}
+        </Select>
         <p id="booking-table-hint" className="text-cashier-muted text-xs">
           Select a table to show it as Reserved. A table with an open order shows as Active.
         </p>
-        <Button variant="primary" className="w-full">
+        <Button variant="primary" fullWidth>
           Save booking
         </Button>
       </form>

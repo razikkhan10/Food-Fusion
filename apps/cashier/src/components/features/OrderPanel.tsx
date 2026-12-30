@@ -9,6 +9,7 @@ import { OrderDetails } from "@/components/features/OrderCards";
 
 // Displays register totals, reservations and the selected order.
 
+// Show register counts, search results, the selected order and table reservation actions.
 export function OrderPanel({
   data,
   selected,
@@ -16,6 +17,7 @@ export function OrderPanel({
   edit,
   remove,
   start,
+  startSchedule,
   review,
   filter,
 }: {
@@ -25,6 +27,7 @@ export function OrderPanel({
   edit: (b: Booking) => void;
   remove: (b: Booking) => void;
   start: () => void;
+  startSchedule: () => void;
   review: (o: Order) => void;
   filter: (s: string) => void;
 }) {
@@ -38,9 +41,15 @@ export function OrderPanel({
     (label(o) + " " + o.guest + " #" + o.id).toLowerCase().includes(q.toLowerCase().trim()),
   );
   return (
-    <div className="cashier-panel-type h-full [scrollbar-width:none] overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em]">
-      <Button onClick={start} variant="primary" className="h-[3em]! w-full gap-[.9em]">
-        <Plus size={18} />
+    <div className="cashier-panel-type h-full overflow-y-auto overscroll-contain px-[1.5em] pt-[2em] pb-[8em]">
+      <Button
+        onClick={start}
+        variant="primary"
+        fullWidth
+        icon={<Plus size={18} />}
+        iconPosition="start"
+        className="h-[3em]! gap-[.9em]"
+      >
         Create New Order
       </Button>
       <div className="bg-cashier-surface/35 mt-[1.5em] rounded-[1.1em] px-[1em] pt-[1.5em]">
@@ -115,16 +124,25 @@ export function OrderPanel({
         )}
       </div>
       <Button
-        onClick={() => edit({ id: 0, guest: "", phone: "", when: "", people: 2 })}
+        onClick={startSchedule}
         className="bg-cashier-surface/30 hover:bg-cashier-surface/50 mt-[clamp(1em,4.9vh,3.2em)] mb-[1.5em] flex h-[3em] w-full items-center justify-center gap-2 rounded-full border border-white font-medium"
       >
         <Plus size={17} />
         Schedule New Order
       </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        fullWidth
+        className="mb-4"
+        onClick={() => edit({ id: 0, guest: "", phone: "", when: "", people: 2 })}
+      >
+        Reserve a Table
+      </Button>
       <details open className="bg-cashier-surface/35 group mb-20 rounded-[1em] px-[1em]">
         <summary className="flex h-[4em] cursor-pointer items-center gap-2 font-medium">
           <CalendarClock className="text-rose-500" size={17} />
-          Scheduled Orders
+          Table Reservations
           <ChevronDown className="ml-auto group-open:rotate-180" size={16} />
         </summary>
         {!data.bookings.length && <p className="py-3">No scheduled orders</p>}
@@ -150,6 +168,7 @@ type Props = {
   onEdit: (booking: Booking) => void;
   onCancel: (booking: Booking) => void;
 };
+// Render one booking with its date, assigned table and edit or cancel actions.
 function ReservationCard({ booking, past, onEdit, onCancel }: Props) {
   return (
     <Card

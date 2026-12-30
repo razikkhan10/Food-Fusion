@@ -5,6 +5,13 @@ export type OrderItemDetails = {
   extras: { name: string; price: number }[];
 };
 
+export type ScheduledFulfilment = {
+  when: string;
+  payment?: "Cash" | "UPI" | "Card";
+  people?: number;
+  completedAt?: number;
+};
+
 export type Order = {
   id: number;
   mode: OrderMode;
@@ -16,6 +23,7 @@ export type Order = {
   table: number;
   items: number[];
   created: number;
+  schedule?: ScheduledFulfilment;
 };
 export type Booking = {
   id: number;

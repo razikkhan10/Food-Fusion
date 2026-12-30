@@ -1,6 +1,7 @@
 // Cashier home.
 import { Home } from "@/components/features/Home";
 
+// Read the order query parameter and open a valid saved order in Home.
 export default async function HomePage({
   searchParams,
 }: {

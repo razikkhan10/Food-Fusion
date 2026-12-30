@@ -27,6 +27,7 @@ interface LoginFormProps {
   onClose: () => void;
 }
 
+// Render the selected role's sign-in form and local demo code.
 export default function LoginForm({ roleId, roleLabel, onClose }: LoginFormProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,6 +50,7 @@ export default function LoginForm({ roleId, roleLabel, onClose }: LoginFormProps
     input?.focus();
   }, []);
 
+  // Validate the submitted sign-in details and continue through the configured login flow.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 

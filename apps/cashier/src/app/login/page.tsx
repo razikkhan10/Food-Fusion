@@ -32,6 +32,7 @@ const ROLES: Role[] = [
   { id: "chef", label: "Chef", image: chef },
 ];
 
+// Show the role picker and open the chosen role's login form.
 export default function LoginPage() {
   const [showCashierLogin, setShowCashierLogin] = useState(false);
 

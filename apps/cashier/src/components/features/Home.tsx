@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/Controls";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { TablesBoard } from "@/components/features/Tables";
-import { OrderEntry } from "@/components/features/OrderEntry";
+import { OrderEntry, SuccessDialog } from "@/components/features/OrderEntry";
 import { newOrder } from "@/modules/orderModel";
 import type { Order } from "@/types/home";
 import { useHome } from "@/hooks/useHome";
 import { HomeHeader, HomeSidebar } from "@/components/layout/Navigation";
-import { HomeContent } from "@/components/features/HomeContent";
+import { HomeContent, ScheduleScreen } from "@/components/features/HomeContent";
 import { HomeDialogs } from "@/components/features/HomeDialogs";
 import { OrderPanel } from "@/components/features/OrderPanel";
 import { AIHelper } from "@/components/features/AIHelper";
@@ -19,25 +19,30 @@ import { AIHelper } from "@/components/features/AIHelper";
 import { HomeIcon } from "@/assets/icons/HomeIcon";
 import pattern from "@/assets/images/home/food-pattern.png";
 
+// Connect shared navigation and register state to Home, Menu, Tables and Schedule.
 export function Home({
   tablesPage = false,
   menuPage = false,
   selectedOrderId,
+  schedulePage = false,
 }: {
   tablesPage?: boolean;
   menuPage?: boolean;
   selectedOrderId?: number;
+  schedulePage?: boolean;
 }) {
   const router = useRouter();
   const controller = useHome(selectedOrderId);
   const [dineTab, setDineTab] = useState<"details" | "menu">(menuPage ? "menu" : "details");
   const [hideDinePanel, setHideDinePanel] = useState(false);
   const [menuCartOpen, setMenuCartOpen] = useState(true);
-  const orderDraft =
-    controller.draft ?? (menuPage ? newOrder(controller.data.next, 0, "Dine In") : undefined);
+  const [scheduleDraft, setScheduleDraft] = useState<Order>();
+  const [scheduledConfirmation, setScheduledConfirmation] = useState<Order>();
+  const orderDraft = controller.draft ?? (menuPage ? newOrder(0, "Dine In") : undefined);
   const dineMenu = Boolean(orderDraft && dineTab === "menu");
-  const autoDinePanel = Boolean(orderDraft && !dineMenu && !hideDinePanel);
+  const autoDinePanel = Boolean(orderDraft && !schedulePage && !dineMenu && !hideDinePanel);
 
+  // Clear the open draft and reset the menu and side panel for the next order.
   function closeOrder() {
     controller.edit(undefined);
     setDineTab("details");
@@ -45,15 +50,22 @@ export function Home({
     setMenuCartOpen(true);
   }
 
+  // Assign a number only when committing a new order. Preserve the number when editing or completing it.
   function saveOrder(order: Order) {
-    controller.edit(order);
+    const saved = {
+      ...order,
+      id: order.id || controller.data.next,
+      created: order.created || Date.now(),
+    };
     controller.save({
       ...controller.data,
-      orders: [...controller.data.orders.filter((item) => item.id !== order.id), order],
-      next: Math.max(controller.data.next, order.id + 1),
+      orders: [...controller.data.orders.filter((item) => item.id !== saved.id), saved],
+      next: Math.max(controller.data.next, saved.id + 1),
     });
+    return saved;
   }
 
+  // Reset the dashboard view and navigate back to the Cashier home route.
   function returnHome() {
     controller.home();
     router.push("/home");
@@ -85,7 +97,7 @@ export function Home({
       data-compact={!orderDraft}
       data-dine={Boolean(orderDraft)}
       data-dine-menu={dineMenu}
-      data-home={!orderDraft && !tablesPage && !board}
+      data-home={!schedulePage && !orderDraft && !tablesPage && !board}
       data-chat={helper && !panel}
       className="cashier-ui cashier-pattern group/screen bg-cashier-surface text-cashier-text fixed inset-0 z-40 flex h-dvh overflow-hidden text-[13px] [--chat-inset:max(4.6875vw,6.25em)] [--chat-width:clamp(318px,calc(25vw_-_48px),492px)] data-[dine=true]:text-[clamp(13px,.8vw,16px)] md:text-[14px] min-[90rem]:text-[clamp(14px,min(.97222vw,1.6vh),21px)] min-[90rem]:data-[compact=true]:text-[clamp(13px,.78vw,16px)]! [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-orange-500 min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type]:w-[clamp(248px,16.4vw,310px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:top-[29%]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:w-[192px]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav]:gap-[clamp(8px,calc((67.5dvh_-_8*clamp(40px,4.8dvh,54px))_/_8),25px)]! min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button]:h-[clamp(40px,4.8dvh,54px)] min-[105rem]:data-[tables-expanded=true]:[&>aside:first-of-type_nav>button>svg]:size-[clamp(40px,4.8dvh,54px)] [&[data-tables=true]_nav>button[aria-current=page]]:rounded-[48px] [&[data-tables=true]_nav>button[aria-current=page]]:bg-[var(--cashier-primary)]"
       style={
@@ -104,8 +116,14 @@ export function Home({
       <HomeSidebar
         {...{ mini, mobile, collapse, drawer }}
         menuActive={dineMenu}
+        scheduleActive={schedulePage}
         board={!orderDraft && (tablesPage || board)}
         navigate={(name) => {
+          if (name === "Schedule") {
+            drawer(false);
+            if (!schedulePage) router.push("/schedule");
+            return;
+          }
           if (name === "Menu") {
             drawer(false);
             if (!orderDraft) {
@@ -121,7 +139,7 @@ export function Home({
             drawer(false);
             if (tablesPage) return;
             router.push("/tables");
-          } else if (name === "Home" && (tablesPage || menuPage)) {
+          } else if (name === "Home" && (tablesPage || menuPage || schedulePage)) {
             returnHome();
           } else {
             navigate(name);
@@ -137,7 +155,8 @@ export function Home({
             tab={dineTab}
             menuCartOpen={menuCartOpen}
             setTab={setDineTab}
-            onBack={() => {
+            onBack={(order) => {
+              if (schedulePage) setScheduleDraft(order);
               closeOrder();
               if (menuPage) returnHome();
             }}
@@ -155,16 +174,32 @@ export function Home({
               }
             }}
             onNotifications={() => controller.popup("Notifications")}
-            onSchedule={(order) =>
-              schedule({
-                id: 0,
-                guest: order.guest,
-                phone: order.phone,
-                table: order.table || undefined,
-                when: "",
-                people: 2,
-              })
-            }
+            onScheduleNew={() => {
+              setScheduleDraft(undefined);
+              closeOrder();
+            }}
+          />
+        ) : schedulePage ? (
+          <ScheduleScreen
+            key={scheduledConfirmation?.id ?? 0}
+            draft={scheduleDraft}
+            data={data}
+            onBack={returnHome}
+            onNavigation={() => drawer(true)}
+            onNotifications={() => controller.popup("Notifications")}
+            onSchedule={(draft) => setScheduledConfirmation(saveOrder(draft))}
+            onItems={(draft) => {
+              controller.edit(draft);
+              open(false);
+              setDineTab(draft.mode === "Delivery" ? "details" : "menu");
+            }}
+            onComplete={(order) => {
+              if (!order.schedule || order.schedule.completedAt) return;
+              saveOrder({
+                ...order,
+                schedule: { ...order.schedule, completedAt: Date.now() },
+              });
+            }}
           />
         ) : tablesPage ? (
           <TablesBoard {...controller} onBack={returnHome} />
@@ -241,18 +276,21 @@ export function Home({
               selected={selectedOrder}
               choose={choose}
               edit={schedule}
+              startSchedule={() => router.push("/schedule")}
               remove={remove}
-              start={
-                orderDraft
-                  ? () => {
-                      closeOrder();
-                      if (menuPage) router.push("/tables");
-                      else controller.book(true);
-                    }
-                  : tablesPage || board
-                    ? () => controller.create(0, "Dine In")
-                    : start
-              }
+              start={() => {
+                // Close the overlay on tablets so the new order form can receive clicks.
+                if (!window.matchMedia("(min-width: 1280px)").matches) open(false);
+                if (orderDraft) {
+                  closeOrder();
+                  if (menuPage) router.push("/tables");
+                  else controller.book(true);
+                } else if (tablesPage || board) {
+                  controller.create(0, "Dine In");
+                } else {
+                  start();
+                }
+              }}
               review={inspect}
               filter={(name) => {
                 if (orderDraft) closeOrder();
@@ -264,6 +302,16 @@ export function Home({
       </aside>
       <AIHelper data={data} open={helper} onOpenChange={chat} />
       <HomeDialogs {...controller} />
+      {scheduledConfirmation && (
+        <SuccessDialog
+          order={scheduledConfirmation}
+          onHome={returnHome}
+          onPrimary={() => {
+            setScheduleDraft(undefined);
+            setScheduledConfirmation(undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
